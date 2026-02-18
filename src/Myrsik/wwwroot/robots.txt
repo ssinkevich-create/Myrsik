@@ -1,0 +1,11 @@
+User-agent: *
+Disallow: /admin/
+Disallow: /product/
+Disallow: /order/
+Disallow: /customer/
+Disallow: /category/
+Disallow: /account/
+Disallow: /search*
+
+Host: https://myrzik.by
+Sitemap: https://myrzik.by/sitemap.xml

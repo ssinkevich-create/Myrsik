@@ -1,0 +1,100 @@
+﻿@using Myrsik.Data.Models;
+@model OrderRequestViewModel
+
+@{
+    ViewBag.Title = "Просмотр заявки";
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+
+}
+
+<div class="section">
+    <div class="row">
+        <div class="col s12 m12 l11 xl6">
+            <div class="card create-card">
+                <div class="card-title">
+                    @ViewBag.Title
+                </div>
+                <form asp-controller="Order" asp-action="RequestView" method="post">
+                    <div class="card-content light">
+                        <div class="row">
+                            <div class="input-field col s12">
+                                <input validation-class="invalid" validation-for="Name" asp-for="Name" type="text">
+                                <label asp-for="Name">Имя</label>
+                                <span class="validation-message" error-message-for="Name"></span>
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="input-field col s12">
+                                <input validation-class="invalid" validation-for="Phone" asp-for="Phone" type="text">
+                                <label asp-for="Phone">Телефон</label>
+                                <span class="validation-message" error-message-for="Phone"></span>
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="col s8">
+                                <a target="_blank" href="@Url.Action("Edit", "Product", new { Id = Model.ProductId })">
+                                    <div class="select2-results-item-image" style="margin-right: 20px;">
+                                        <img src="@Url.Content(@Model.Product.PreviewPath)">
+                                    </div>
+                                    <div class="select2-results-item-title" style="font-weight: normal;">
+                                    Id: @Model.ProductId <br/> @Model.Product.Name
+                                    </div>
+                                </a>
+                            </div>
+                            <div class="input-field col s4">
+                                @{ 
+                                    var style = "";
+                                    switch (Model.Product.Status)
+                                    {
+                                        case ProductStatus.Available:
+                                            style = "teal";
+                                            break;
+                                        case ProductStatus.Booked:
+                                            style = "orange";
+                                            break;
+                                        case ProductStatus.Repair:
+                                            style = "red";
+                                            break;
+                                    }
+                                 }
+                                
+                                Статус товара: <span class="new badge @style" data-badge-caption="@Model.Product.Status.GetDisplayName()"></span>
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="input-field col s12">
+                                <select id="categories" asp-for="Status" asp-items="Html.GetEnumSelectList<OrderRequestStatus>()"></select>
+                                <label asp-for="Status">Статус заявки</label>
+                                <span class="validation-message" error-message-for="Status"></span>
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="input-field col s12">
+                                <textarea id="Comment" asp-for="Comment" class="materialize-textarea" maxlength="250"></textarea>
+                                <label for="Comment">Комментарии к заказу</label>
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="col s12 right-align">
+                                <a class="btn grey lighten-1 waves-effect waves-red" asp-action="Requests">
+                                    Отмена
+                                </a>
+                                <button class="btn teal lighten-1 waves-effect waves-light">
+                                    Сохранить<i class="mdi-content-send right"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts{
+    <script type="text/javascript">
+        $(function () {
+            $(".breadcrumbs-title").empty();
+        })
+</script>
+}

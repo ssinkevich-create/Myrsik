@@ -1,0 +1,33 @@
+﻿using System;
+using System.Collections.Generic;
+using Microsoft.EntityFrameworkCore.Migrations;
+
+namespace Myrsik.Data.Migrations
+{
+    public partial class update_039 : Migration
+    {
+        protected override void Up(MigrationBuilder migrationBuilder)
+        {
+            migrationBuilder.AlterColumn<string>(
+                name: "Bundle",
+                table: "Products",
+                maxLength: 1250,
+                nullable: true,
+                oldClrType: typeof(string),
+                oldMaxLength: 250,
+                oldNullable: true);
+        }
+
+        protected override void Down(MigrationBuilder migrationBuilder)
+        {
+            migrationBuilder.AlterColumn<string>(
+                name: "Bundle",
+                table: "Products",
+                maxLength: 250,
+                nullable: true,
+                oldClrType: typeof(string),
+                oldMaxLength: 1250,
+                oldNullable: true);
+        }
+    }
+}

@@ -1,0 +1,70 @@
+﻿@using Myrsik.Data.Models;
+@model CustomerHistoryViewModel
+
+
+@{
+    ViewBag.Title = "Заказы клиента";
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+
+}
+
+<div class="col s12 card-panel light">
+    <div class="card-content">
+        <h5>@Model.FullName <a asp-action="Edit" asp-controller="Customer" asp-route-id="@Model.CustomerId" class="btn-flat btn-floating waves-effect waves-light"><i class="material-icons blue-text text-accent-3">person</i></a></h5>
+
+        <div style="margin-top: 50px;">
+            <table class="table-medium">
+                <thead>
+                    <tr>
+                        <th>Товар</th>
+                        <th>Дата начала</th>
+                        <th>Дата возврата</th>
+                        <th>Итоговый период</th>
+                        <th width="100px;">Действия</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    @foreach (var order in Model.Orders)
+                    {
+                        foreach (var item in order.Items)
+                        {
+                            <tr>
+                                <td><a href="@Url.Action("Edit", "Product", new { Id = item.ProductId })">@item.Product.Name</a></td>
+                                <td>@item.StartDate.ToString("dd.MM.yyyy")</td>
+                                <td>@(item.EndDate.HasValue ? item.EndDate.Value.ToString("dd.MM.yyyy") : "-")</td>
+                                <td>@GroupPeriods(item.Intervals)</td>
+                                <td><a class="btn-flat btn-floating waves-effect waves-light" href="@Url.Action("Edit", "Order", new { Id = order.Id })"><i class="green-text material-icons">mode_edit</i></a> </td>
+                            </tr>
+                        }
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+
+@section Scripts{
+    <script type="text/javascript">
+        $(function () {
+            $(".breadcrumbs-title").empty();
+
+        });
+    </script>
+}
+
+@{
+    String GroupPeriods(List<PeriodPrice> intervals)
+    {
+        if (intervals.GroupBy(x => x.PeriodType).Count() == 1)
+        {
+            var sum = intervals.Sum(x => x.Period);
+            var period = intervals.First();
+
+            return String.Format("{0} {1}", sum, period.NormalizeTitle(sum));
+        }
+
+        return String.Join("; ", intervals.Select(x => String.Format("{0} {1}", x.Period, x.NormalizeTitle(x.Period))));
+    }
+}

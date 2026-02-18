@@ -1,0 +1,34 @@
+﻿@{
+    string css = string.Empty, message = string.Empty;
+    @if (!String.IsNullOrEmpty(TempData.GetErrorMessage()))
+    {
+        css = "materialize-red light";
+        message = TempData.GetErrorMessage();
+    }
+    else if (!String.IsNullOrEmpty(TempData.GetWarningMessage()))
+    {
+        css = "orange light";
+        message = TempData.GetWarningMessage();
+    }
+    else if (!String.IsNullOrEmpty(TempData.GetSuccessMessage()))
+    {
+        css = "teal light";
+        message = TempData.GetSuccessMessage();
+    }
+}
+
+
+
+<script type="text/javascript">
+    $(function () {
+        @if (!String.IsNullOrEmpty(message))
+        {
+            <text>
+            setTimeout(function() {
+                Materialize.toast('<span>@Html.Raw(message.Replace(Environment.NewLine, "<br/>"))</span>', 4000, '@css');
+            }, 1000);
+            </text>
+        }
+    });
+
+</script>

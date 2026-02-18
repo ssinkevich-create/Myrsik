@@ -1,0 +1,153 @@
+﻿@model SearchViewModel
+@using X.PagedList.Mvc.Core
+@using X.PagedList.Web.Common
+
+@{
+    ViewData["Title"] = "Поиск в каталоге Myrzik.by - Прокат детских товаров в Минске. Вещи для детей напрокат | Myrzik.by";
+    ViewData["Keywords"] = "детские товары, товары для новорожденных, прокат детских товаров, товары напрокат";
+    ViewData["Description"] = "Каталог Myrzik.by - это удобный способ взять детские товары напрокат";
+}
+
+
+<form class="search-form">
+    <div class="row">
+        <div class="col l3 m4 s12">
+            <div class="filter-container">
+                @*<strong class="big-font">Искать по</strong>*@
+
+                <ul class="collapsible" data-collapsible="expandable">
+                    <li class="active">
+                        <div class="collapsible-header active"><i class="fa fa-paw"></i>Категория</div>
+                        <div class="collapsible-body">
+                            <ul>
+                                @for (var i = 0; i < Model.FilterCategories.Count; i++)
+                                {
+                                    <li>
+                                        
+                                        <input class="filled-in" id="categories[@i]" name="category" value="@Model.FilterCategories[i].Value" @(Model.FilterCategories[i].Selected ? "checked='checked'" : "") type="checkbox">
+                                        <label for="categories[@i]">@Model.FilterCategories[i].Name</label>
+                                    </li>
+                                }
+                            </ul>
+                        </div>
+                    </li>
+                    <li class="active">
+                        <div class="collapsible-header active"><i class="fa fa-barcode"></i>Производитель</div>
+                        <div class="collapsible-body">
+                            <ul>
+                                @for (var i = 0; i < Model.FilterManufacturers.Count; i++)
+                                {
+                                    <li>
+                                        <input class="filled-in" id="manufacturers[@i]" name="manufacturer" value="@Model.FilterManufacturers[i].Value" @(Model.FilterManufacturers[i].Selected ? "checked='checked'" : "") type="checkbox">
+                                        <label for="manufacturers[@i]">@Model.FilterManufacturers[i].Name</label>
+                                    </li>
+                                }
+                            </ul>
+                        </div>
+                    </li>
+                </ul>
+                @*<ul class="collapsible" data-collapsible="expandable">
+                        <li>
+                            <div class="collapsible-header"><i class="fa fa-square"></i>Fläche</div>
+                            <div class="collapsible-body">
+                                <ul>
+                                    <li>
+                                        <input onclick="this.form.submit()" name="area" id="area_60" value="60" type="radio">
+                                        <label for="area_60">bis 60 m² (51)</label>
+                                    </li>
+                                    <li>
+                                        <input onclick="this.form.submit()" name="area" id="area_80" value="80" type="radio">
+                                        <label for="area_80">bis 80 m² (8)</label>
+                                    </li>
+                                    <li>
+                                        <input onclick="this.form.submit()" name="area" id="area_100" value="100" type="radio">
+                                        <label for="area_100">bis 100 m² (3)</label>
+                                    </li>
+                                </ul>
+                            </div>
+                        </li>
+                    </ul>*@
+            </div>
+        </div>
+
+        <div class="col l9 m8 s12">
+            <div class="row products-header">
+                <div class="col m5 s12">
+                    <div class="input-field search-field">
+                        <input id="search" name="query" placeholder="Поиск" value="@Model.Query" autocomplete="off" type="text" /><i class="material-icons">search</i>@*<input type="submit" class="btn" name="submitautocomplete" value="Поиск" />*@
+                    </div>
+
+                </div>
+                <div class="col m4 offset-m3 s12">
+                    <select name="sortBy" asp-for="SortBy">
+                        <option value="salesrank">Популярности</option>
+                        @*<option value="sort_ratings">Рейтингу</option>*@
+                        <option value="sort_price_asc">Цена: возрастанию</option>
+                        <option value="sort_price_desc">Цена: убыванию</option>
+                        <option value="sort_asc">Сначала новые</option>
+                    </select>
+                </div>
+            </div>
+
+            <ul class="row products-list">
+                @foreach (var product in Model.Products)
+                {
+                <li class="col l4 m6 s12" data-id="@product.Id" data-status="@product.Available.ToString().ToLower()">
+                    <div class="card">
+                        <div class="card-content">
+                            <div class="card-title">@product.Name</div>
+                        </div>
+                        <div class="card-image">
+                            <img class="" loading="lazy" src="@Url.Content(product.PreviewPath)" alt="@product.Name"/>
+                            <div class="product-status @(product.Available ? "primary-color": "secondary-color")">@(product.Available ? "Свободно" : "Занято")</div>
+                        </div>
+                        
+                        <div class="card-action">
+                            <div class="product-price">от @product.MinPrice.AvPrice руб / @product.MinPrice.DefaultTitle</div>
+                            <button class="waves-effect waves-light btn btn-order @(product.Available ? "primary-color": "secondary-color")">@(product.Available ? "Заказать" : "Оставить заявку")</button>
+                        </div>
+                    </div>
+                    <a class="card-link" href="@Url.RouteUrl("product",  new { categoryName = product.CategoryUrl, productName = product.SeoUrl })" title="@product.Name"></a>
+                </li>
+                }
+            </ul>
+
+            @if (Model.Products.TotalItemCount > Model.Products.PageSize)
+            {
+            <div class="row">                
+                <div class="col m12">
+                    @Html.PagedListPager(Model.Products, page => Url.Action("Search", "Home",
+                     new { page = page, query = Model.Query, category = Model.FilterCategories.ToQueryString(), manufacturer = Model.FilterManufacturers.ToQueryString() }),
+                     PagedListRenderOptions.OnlyShowFivePagesAtATime)
+                </div>
+            </div>
+            }
+        </div>
+    </div>
+</form>
+
+@await Html.PartialAsync("_OrderPopup")
+
+@section Scripts{
+    <script src="https://www.google.com/recaptcha/api.js"></script>
+    <script type="text/javascript">
+        $(function () {
+            function submitForm() {
+                window.location.href = window.location.href.replace(window.location.search, '') + '?' + $('.search-form').serialize();
+            }
+
+            var timerId = null;
+
+            $('select[name="sortBy"]').change(function () { submitForm(); });
+            $('input[type="checkbox"]').click(function () { submitForm(); });
+            $('.search-field > input[type="text"]').keyup(function () {
+                if (timerId) {
+                    window.clearTimeout(timerId);
+                    timerId = null;
+                }
+
+                timerId = window.setTimeout(submitForm, 800);
+             });
+         });
+    </script>
+}

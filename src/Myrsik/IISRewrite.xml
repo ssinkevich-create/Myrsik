@@ -1,0 +1,36 @@
+﻿    <rewrite>
+      <rules>
+        <rule name="LowerCaseRule1" stopProcessing="false">
+          <match url="(.*)" ignoreCase="false" />
+          <conditions logicalGrouping="MatchAll" trackAllCaptures="false">
+            <add input="{HTTP_METHOD}" pattern="GET" />
+            <add input="{R:1}" pattern="[A-Z]" ignoreCase="false" />
+          </conditions>
+          <action type="Rewrite" url="_{ToLower:{R:1}}" />
+        </rule>
+        <rule name="RemoveTrailingSlashRule1" stopProcessing="false">
+          <match url="(.*)/$" />
+          <conditions  logicalGrouping="MatchAll" trackAllCaptures="false">
+            <add input="{HTTP_METHOD}" pattern="GET" />
+            <add input="{REQUEST_FILENAME}" matchType="IsDirectory" negate="true" />
+            <add input="{REQUEST_FILENAME}" matchType="IsFile" negate="true" />
+          </conditions>
+          <action type="Rewrite" url="_{R:1}" />
+        </rule>
+        <rule name="RemoveDoubleSlash" patternSyntax="ECMAScript" stopProcessing="false">
+          <match url="(.*)" />
+          <conditions  logicalGrouping="MatchAll" trackAllCaptures="false">
+            <add input="{HTTP_METHOD}" pattern="GET" />
+            <add input="{UNENCODED_URL}" pattern="(.*)//(.*)" />
+          </conditions>
+          <action type="Rewrite" url="_{R:1}" />
+        </rule>
+        <rule name="Final redirect" stopProcessing="true">
+          <match url="^(_+)(.*)" />
+          <conditions logicalGrouping="MatchAll" trackAllCaptures="false">
+            <add input="{HTTP_METHOD}" pattern="GET" />
+          </conditions>
+          <action type="Redirect" url="{R:2}" />
+        </rule>
+      </rules>
+    </rewrite>

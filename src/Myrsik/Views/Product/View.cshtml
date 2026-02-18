@@ -1,0 +1,166 @@
+﻿@model ProductViewModel
+@{
+    ViewBag.Title = String.Format("View product (Id: {0}) [DELETED]", Model.Id);
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+
+}
+
+<div class="section">
+    <form asp-controller="Product" asp-action="Edit" method="post">
+        <div class="card create-card">
+            <div class="card-title">
+                @ViewBag.Title
+                <a asp-action="Product" asp-controller="Order" asp-route-id="@Model.Id" class="btn-flat btn-floating waves-effect waves-light"><i class="material-icons white-text">assessment</i></a>
+            </div>
+
+            <div class="card-content light">
+                <div class="row">
+                    <div class="col s12 m12 l12 xl6">
+
+                        <div class="row">
+                            <div class="input-field col s12">
+                                <input validation-class="invalid" validation-for="Name" asp-for="Name" type="text" readonly="readonly" />
+                                <label asp-for="Name">Name</label>
+                                <span class="validation-message" error-message-for="Name"></span>
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="input-field col s12 ">
+                                <select id="categories" asp-for="CategoryId" asp-items="ViewBag.Categories" disabled></select>
+                                <label asp-for="CategoryId">Category</label>
+                                <span class="validation-message" error-message-for="CategoryId"></span>
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="input-field col s12 ">
+                                <textarea asp-for="Description" class="materialize-textarea" readonly="readonly"></textarea>
+                                <label asp-for="Description">Description</label>
+                                <span class="validation-message" error-message-for="Description"></span>
+
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <div class="input-field col s12">
+                                <textarea asp-for="Info" class="materialize-textarea" readonly="readonly"></textarea>
+                                <label asp-for="Info">Info</label>
+                                <span class="validation-message" error-message-for="Info"></span>
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="input-field col s12">
+                                <input validation-class="invalid" validation-for="Bundle" asp-for="Bundle" type="text" readonly="readonly" />
+                                <label asp-for="Bundle">Bundle</label>
+                                <span class="validation-message" error-message-for="Bundle"></span>
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="input-field col s12">
+                                <input validation-class="invalid" validation-for="VideoUri" asp-for="VideoUri" type="text" readonly="readonly"/>
+                                <label asp-for="VideoUri">Video Uri</label>
+                                <span class="validation-message" error-message-for="VideoUri"></span>
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="input-field col s12">
+                                <textarea asp-for="SeoUrl" class="materialize-textarea" readonly="readonly"></textarea>
+                                <label asp-for="SeoUrl">SEO Url</label>
+                                <span class="validation-message" error-message-for="SeoUrl"></span>
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="input-field col s12">
+                                <input validation-class="invalid" validation-for="SeoCanonicalUrl" asp-for="SeoCanonicalUrl" type="text" readonly="readonly" />
+                                <label asp-for="SeoCanonicalUrl">Canonical Url (used for identical products)</label>
+                                <span class="validation-message" error-message-for="SeoCanonicalUrl"></span>
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="input-field col s12">
+                                <input validation-class="invalid" validation-for="SeoCanonicalUrl" asp-for="ProductGroup" type="text" readonly="readonly" />
+                                <label asp-for="ProductGroup">Combine multiple products by Key</label>
+                                <span class="validation-message" error-message-for="ProductGroup"></span>
+                            </div>
+                        </div>
+
+
+                    </div>
+
+                    <div class="col s12 m12 l12 xl6">
+                        <div class="row">
+                            <div class="input-field col s12">
+                                <input validation-class="invalid" validation-for="Manufacturer" asp-for="Manufacturer" type="text" readonly="readonly" />
+                                <label asp-for="Manufacturer">Manufacturer</label>
+                                <span class="validation-message" error-message-for="Manufacturer"></span>
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="input-field col s6">
+                                <input validation-class="invalid" validation-for="GuaranteePrice" asp-for="GuaranteePrice" type="text" readonly="readonly"/>
+                                <label asp-for="GuaranteePrice">Guarantee Price</label>
+                                <span class="validation-message" error-message-for="GuaranteePrice"></span>
+                            </div>
+                            <div class="input-field col s6">
+                                <select id="categories" asp-for="Status" asp-items="Html.GetEnumSelectList(typeof(Myrsik.Data.Models.ProductStatus))" disabled></select>
+                                <label asp-for="Status">Status</label>
+                                <span class="validation-message" error-message-for="Status"></span>
+                            </div>
+                        </div>
+                        <div class="row">
+                            @for (var i = 0; i < Model.Files.Take(3).Count(); i++)
+                            {
+                                <div class="col s4">
+                                    <input type="hidden" asp-for="@Model.Files[i].Id" />
+                                    <input type="hidden" asp-for="@Model.Files[i].Order" />
+                                    <input type="file" class="dropify" data-height="180" data-preview="@(!Model.Files[i].IsNew ? Model.Files[i].PreviewPath: "" )" disabled="disabled" />
+                                </div>
+                            }
+                        </div>
+                        <div class="row">
+                            @for (var i = 3; i < Model.Files.Count(); i++)
+                            {
+                                <div class="col s4">
+                                    <input type="hidden" asp-for="@Model.Files[i].Id" />
+                                    <input type="hidden" asp-for="@Model.Files[i].Order" />
+                                    <input type="file" class="dropify" data-height="180" data-preview="@(!Model.Files[i].IsNew ? Model.Files[i].PreviewPath: "" )" disabled="disabled"/>
+                                </div>
+                            }
+                        </div>
+                        <div class="row">
+                            <div class="prices-block col s12" data-count="@Model.Prices.Count">
+                                <h5> Product prices </h5>
+
+                                @for (var i = 0; i < Model.Prices.Count; i++)
+                                {
+                                    <div class="row">
+                                        <div class="input-field col s4"><input asp-for="@Model.Prices[i].Period" type="text" readonly="readonly" /> <input type="hidden" asp-for="@Model.Prices[i].Id" /><input type="hidden" name="Prices.Index" value="@i.ToString()" /></div>
+                                        <div class="input-field col s4"><select asp-for="@Model.Prices[i].PeriodType" asp-items="Html.GetEnumSelectList(typeof(Myrsik.Data.Models.PeriodType))" disabled></select></div>
+                                        <div class="input-field col s3"><input asp-for="@Model.Prices[i].Price" type="text" readonly="readonly"/></div>
+                                        <div class="col s1"></div>
+                                    </div>
+                                }
+
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+
+            </div>
+
+        </div>
+
+    </form>
+</div>
+
+
+
+@section Scripts{
+    <script type="text/javascript">
+    $(function () {
+        $(".breadcrumbs-title").empty();
+
+        $('.dropify').dropify();
+    });
+    </script>
+}

@@ -1,0 +1,16 @@
+{
+  "name": "asp.net",
+  "private": true,
+  "dependencies": {
+    "jquery": "2.2.0",
+    "jquery-validation": "1.14.0",
+    "jquery-validation-unobtrusive": "3.2.6",
+    "datatables": "1.10.11",
+    "dropify": "0.2.2",
+    "blueimp-file-upload": "9.18.0",
+    "blueimp-gallery": "2.25.0",
+    "select2": "4.0.5",
+    "Chart.js": "2.0.2",
+    "jsrender": "1.0.3"
+  }
+}

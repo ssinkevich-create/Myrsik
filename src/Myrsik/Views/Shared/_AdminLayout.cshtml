@@ -1,0 +1,164 @@
+﻿<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="robots" content="noindex, nofollow" />
+    <link rel="icon" type="image/png" href="~/images/icon.png?v=1">
+    <title>@ViewData["Title"]</title>
+
+    <environment names="Development">
+        <link rel="stylesheet" href="~/lib/materialize/dist/css/materialize.css" />
+        <link rel="stylesheet" href="~/lib/datatables/media/css/jquery.dataTables.css" />
+        <link rel="stylesheet" href="~/lib/dropify/dist/css/dropify.min.css"/>
+        <link rel="stylesheet" href="~/css/select2.css" />
+        <link rel="stylesheet" href="~/css/style.css" />
+    </environment>
+    <environment names="Staging,Production">
+        <link rel="stylesheet" href="~/lib/materialize/dist/css/materialize.min.css" />
+        <link rel="stylesheet" href="~/lib/datatables/media/css/jquery.dataTables.min.css" />
+        <link rel="stylesheet" href="~/lib/dropify/dist/css/dropify.min.css" />
+        <link rel="stylesheet" href="~/css/style.min.css" asp-append-version="true" />
+    </environment>
+</head>
+@using Myrsik.Data.Interfaces
+@inject IOrderRequestRepository repository
+@{ var requestsCount = repository.RequestsCount(); var isAdmin = User.IsInRole("Admin");}
+<body>
+    <nav class="light-green">
+        <div class="container">
+            <div class="nav-wrapper">
+                <a href="https://myrzik.by/" class="brand-logo left">
+                    
+                </a>
+                <ul class="right hide-on-med-and-down">
+                    <li controller-name="Category" action-name="Index" asp-roles="Admin"><a asp-controller="Category" asp-action="Index">Категории</a></li>
+                    <li controller-name="Product" action-name="Index" asp-roles="Admin"><a asp-controller="Product" asp-action="Index">Товары</a></li>
+                    <li controller-name="Customer" action-name="Index" asp-roles="Admin,Manager"><a asp-controller="Customer" asp-action="Index">Клиенты</a></li>
+                    <li controller-name="User" action-name="Index" asp-roles="Admin"><a asp-controller="User" asp-action="Index">Пользователи</a></li>
+                    <li controller-name="Order" action-name="Requests"><a asp-controller="Order" asp-action="Requests" style="text-align:right">Заявки @if(requestsCount > 0 ) {<span class="badge">@requestsCount</span>}</a></li>
+                    <li controller-name="Order" action-name="Orders"><a asp-controller="Order" asp-action="Orders">Заказы</a></li>
+                    <li controller-name="Statistics" action-name="Dashboard" asp-roles="Admin"><a asp-controller="Statistics" asp-action="Dashboard">Статистика</a></li>
+                    @if (isAdmin)
+                    {
+                    <li class="user-nav-btn" >
+                        <a class="dropdown-button" href="#!" data-activates="dropdownreports">
+                            Отчеты<i class="material-icons right">arrow_drop_down</i>
+                        </a>
+                        <ul id="dropdownreports" class="dropdown-content" style="min-width: 175px;">
+                            <li><a asp-controller="Reports" asp-action="PrevMonth">Предыдущий месяц</a></li>
+                            <li><a asp-controller="Reports" asp-action="CurrentMonth">Текущий месяц</a></li>
+                            <li><a asp-controller="Reports" asp-action="ProductList">База товаров</a></li>
+                            @*<li><a asp-controller="Reports" asp-action="Full">Full</a></li>
+                            <li><a asp-controller="Reports" asp-action="Product">Products</a></li>*@
+                        </ul>
+                    </li>
+                    }
+                    @if (User.Identity.IsAuthenticated)
+                    {
+                    <li class="user-nav-btn" style="min-width: 130px;">
+                        <a class="dropdown-button" href="#!" data-activates="dropdown1">
+                            <img class="circle responsive-img" src="~/images/avatar.png">
+                            @User.Identity.Name<i class="material-icons right">arrow_drop_down</i>
+                        </a>
+                        <ul id="dropdown1" class="dropdown-content">
+                            <li><a asp-controller="Admin" asp-action="Profile"><i class="material-icons hide-on-med-and-down">perm_identity</i> Профиль</a></li>
+                            <li class="divider"></li>
+                            <li><a asp-action="Logout" asp-controller="Admin"><i class="material-icons">power_settings_new</i> Выйти</a></li>
+                        </ul>
+                    </li>
+                    }
+                    <!--<li><a href=""><i class="mdi-action-search"></i></a></li>-->
+                </ul>
+                <ul id="nav-mobile" class="side-nav">
+                    <li controller-name="Category" action-name="Index" asp-roles="Admin"><a asp-controller="Category" asp-action="Index">Категории</a></li>
+                    <li controller-name="Product" action-name="Index" asp-roles="Admin"><a asp-controller="Product" asp-action="Index">Товары</a></li>
+                    <li controller-name="Customer" action-name="Index" asp-roles="Admin,Manager"><a asp-controller="Customer" asp-action="Index">Клиенты</a></li>
+                    <li controller-name="User" action-name="Index" asp-roles="Admin"><a asp-controller="User" asp-action="Index">Пользователи</a></li>
+                    <li controller-name="Order" action-name="Requests"><a asp-controller="Order" asp-action="Requests" style="position:relative">Заявки @if(requestsCount > 0 ) {<span class="badge">@requestsCount</span>}</a></li>
+                    <li controller-name="Order" action-name="Orders"><a asp-controller="Order" asp-action="Orders">Заказы</a></li>
+                    <li controller-name="Statistics" action-name="Dashboard" asp-roles="Admin"><a asp-controller="Statistics" asp-action="Dashboard">Статистика</a></li>
+                    @if (isAdmin)
+                    {
+                    <li><a href="!#">Отчеты</a></li>
+                    <li>
+                        <ul class="submenu">
+                            <li><a asp-controller="Reports" asp-action="PrevMonth">Предыдущий месяц</a></li>
+                            <li><a asp-controller="Reports" asp-action="CurrentMonth">Текущий месяц</a></li>
+                            @*<li><a asp-controller="Reports" asp-action="Full">Full</a></li>
+                              <li><a asp-controller="Reports" asp-action="Product">Products</a></li>*@
+                            <li><a asp-controller="Reports" asp-action="ProductList">База товаров</a></li>
+                        </ul>
+                    </li>
+                    }
+                    @if (User.Identity.IsAuthenticated)
+                    {
+                        <li><a href="#!"class="menu-link-icon"><i class="material-icons">person</i>@User.Identity.Name</a></li>
+                        <li>
+                            <ul class="submenu">
+                                <li><a asp-controller="Admin" asp-action="Profile" class="menu-link-icon"><i class="material-icons">perm_identity</i> Профиль</a></li>
+                                <li><a asp-action="Logout" asp-controller="Admin" class="menu-link-icon"><i class="material-icons">power_settings_new</i> Выйти</a></li>
+                            </ul>
+                        </li>
+                    }
+                </ul>
+                <a class="button-collapse" href="#" data-activates="nav-mobile"><i class="material-icons">menu</i></a>
+            </div>
+        </div>
+    </nav>
+    
+    <main class="section white">
+        <div class="container body-content">
+            @RenderBody()
+        </div>
+    </main>
+
+    <footer class="page-footer light-green" style="padding-top: 0px;">
+        <div class="footer-copyright">
+            <div class="container">&copy; @DateTime.Now.Year - Myrzik.by</div>
+        </div>
+    </footer>
+
+
+    @await Html.PartialAsync("_ConfirmationPopup")
+
+    <environment names="Development">
+        <script src="~/lib/jquery/dist/jquery.js"></script>
+        <script src="~/lib/materialize/dist/js/materialize.js"></script>
+        <script src="~/lib/datatables/media/js/jquery.dataTables.js"></script>
+        <script src="~/js/plugins/jquery.dataTables.defaults.js"></script>
+        <script src="~/lib/dropify/dist/js/dropify.js"></script>
+        <script src="~/lib/blueimp-file-upload/js/vendor/jquery.ui.widget.js"></script>
+        <script src="~/lib/blueimp-file-upload/js/jquery.fileupload.js"></script>
+        <script src="~/lib/select2/dist/js/select2.min.js"></script>
+        <script src="~/lib/Chart.js/dist/Chart.bundle.js"></script>
+        <script src="~/lib/jsrender/jsrender.js"></script>
+        <script src="~/js/comments.js"></script>
+        <script src="~/js/site.js"></script>
+    </environment>
+    <environment names="Staging,Production">
+        <script src="~/lib/jquery/dist/jquery.min.js"></script>
+        <script src="~/lib/materialize/dist/js/materialize.min.js"></script>
+        <script src="~/lib/datatables/media/js/jquery.dataTables.min.js"></script>
+        <script src="~/js/plugins/jquery.dataTables.defaults.js"></script>
+        <script src="~/lib/dropify/dist/js/dropify.js"></script>
+        <script src="~/lib/blueimp-file-upload/js/vendor/jquery.ui.widget.js"></script>
+        <script src="~/lib/blueimp-file-upload/js/jquery.fileupload.js"></script>
+        <script src="~/lib/select2/dist/js/select2.min.js"></script>
+        <script src="~/lib/Chart.js/dist/Chart.bundle.min.js"></script>
+        <script src="~/lib/jsrender/jsrender.min.js"></script>
+        <script src="~/js/site.min.js" asp-append-version="true"></script>
+    </environment>
+
+    @RenderSection("scripts", required: false)
+    <script>
+        $(function () {
+            $('.button-collapse').sideNav();
+            $(".dropdown-button").dropdown({ belowOrigin: true, hover: true });
+         });
+    </script>
+    
+    @await Html.PartialAsync("_Alerts")
+
+</body>
+</html>

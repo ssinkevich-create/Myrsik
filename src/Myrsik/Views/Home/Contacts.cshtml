@@ -1,0 +1,57 @@
+﻿@{
+    ViewData["Title"] = "Контакты - Прокат детских товаров в Минске. Вещи для детей напрокат | Myrzik.by";
+    ViewData["Keywords"] = "детские товары, товары для новорожденных, прокат детских товаров, товары напрокат";
+    ViewData["Description"] = "Прокат дестких товаров мировых брендов по самым приятным ценам в Минске";
+}
+
+<div class="row">
+    <div class="col m6 contacts" itemscope itemtype="http://schema.org/Organization">
+        <h1 class="main-title large" itemprop="name">Myrzik.by</h1>
+
+        <h4 class="contacts-phone" itemprop="telephone">
+            +375 29 306 66 36 (A1, Viber)
+        </h4>
+        <div class="contacts-block">
+            <h6>Режим работы</h6>
+            <p>
+                понедельник–воскресенье: 10:00–20:00 <br/>
+                Перед приездом обязательно позвонить <br />
+            </p>
+            <h6>Расположение</h6>
+            <p itemprop="address" itemscope itemtype="http://schema.org/PostalAddress">
+                <span itemprop="addressLocality">д. Копище,</span><span itemprop="streetAddress"> ул. Небесная, 10</span><br/>
+                (район Новая Боровая)
+            </p>
+        </div>
+    </div>
+    <div class="col m6">
+        @*<img class="mapinfo" src="~/images/mapinfo.jpg" alt="Как нас найти"/>*@
+    </div>
+</div>
+<div class="row">
+    <div class="col s12">
+        <div id="map" style="height: 620px;"></div>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="https://api-maps.yandex.ru/2.1/?lang=ru_RU" type="text/javascript"></script>
+    <script type="text/javascript">
+        ymaps.ready(function () {
+            var yaMap = new ymaps.Map("map", {
+                center: [53.956380, 27.662038],
+                zoom: 15,
+                controls: ['zoomControl', 'typeSelector', 'fullscreenControl']
+            });
+
+            var shop = new ymaps.Placemark([53.956380, 27.662038], {
+                hideIcon: false,
+                hasBalloon: true,
+                hintContent: 'Myrzik.by',
+                balloonContent: 'Прокат детских товаров в Минске Myrzik.by'
+            });
+
+            yaMap.geoObjects.add(shop);
+         });
+    </script>
+}

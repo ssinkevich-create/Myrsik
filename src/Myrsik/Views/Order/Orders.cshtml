@@ -1,0 +1,145 @@
+﻿@{
+    ViewBag.Title = "Заказы";
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+
+}
+<div class="section">
+    <div class="col s12 card-panel light">
+        <div class="card-content">
+            <table id="data-table-simple" class="striped">
+                <thead>
+                    <tr class="teal-text text-lighten-1">
+                        <th>Клиент</th>
+                        <th style="width: 140px;">Телефон</th>
+                        <th>Товар</th>
+                        <th>Дата окончания</th>
+                        <th class="actions">Действия</th>
+                    </tr>
+                </thead>
+                <tbody class="blue-grey-text text-darken-1"></tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+@await Html.PartialAsync("~/Views/Comment/ItemTemplate.cshtml")
+@await Html.PartialAsync("_ColorPopup")
+@await Html.PartialAsync("_CommentsPopup")
+
+@section Scripts {
+    <script type="text/javascript">
+        $(function () {
+            var editUrl = '@Url.Action("Edit", "Order")';
+            var closeUrl = '@Url.Action("Close", "Order")';
+            var deleteUrl = '@Url.Action("Delete", "Order")';
+            var table = $('#data-table-simple');
+            table.DataTable({
+                stateSave: true,
+                stateDuration: 180,
+                order: [[3, 'asc']],
+                ajax: {
+                    url: '@Url.Action("Orders", "Order")'
+                },
+                columns: [
+                    { data: 'customerName' },
+                    { data: 'phone' },
+                    { data: 'items' },
+                    { data: 'expiration' },
+                    {
+                        data: null,
+                        searchable: false,
+                        orderable: false,
+                        render: function (data) {
+                            var html = '<div class="actions"> ';
+                            html += '<a class="btn-flat btn-floating waves-effect waves-light" href="' + editUrl + '/' + data.id + '"><i class="blue-grey-text material-icons">mode_edit</i></a> ';
+                            if (data.isCompleted) {
+                                html += '<a class="btn-flat btn-floating waves-effect waves-light" href="' + closeUrl + '/' + data.id + '"><i class="blue-grey-text material-icons">done</i></a> ';
+                            }
+                            @if (User.IsInRole("Admin")) {
+                            @:html += '<a class="btn-flat btn-floating waves-effect waves-light delete-btn" data-id=' + data.id + '><i class="materialize-red-text material-icons">delete</i></a>';
+                            }
+                            html += '<a class="btn-flat btn-floating waves-effect waves-light menu-btn" data-activates="dropdown-' + data.id.substr(0, 5) + '" href="#"><i class="blue-grey-text material-icons">more_vert</i></a> ';
+                            html += '<ul id="dropdown-' + data.id.substr(0, 5) + '" class="dropdown-content" data-id=' + data.id + ' style="min-width: 180px;"><li><a href="#!"><i class="material-icons">format_color_fill</i>Выбрать цвет</a></li><li><a href="#!"><i class="material-icons">comment</i>Комментарии</a></li></ul>';
+                            html += '</div>';
+                            return html;
+                        }
+                    }
+                ],
+                rowCallback: function (row, data, index) {
+                    if (data.color) {
+                        $(row).css({ 'background-color': data.color, 'color': '#fff' });
+                    }
+                },
+                drawCallback: function (row, data, index) {
+                    table.find('.menu-btn').dropdown({ belowOrigin: true });
+                }
+            });
+
+            table.on('click', '.delete-btn', function (e) {
+                var id = $(this).data('id');
+                $('#delete-modal').showConfirmation({
+                    okCallback: function () {
+                        window.location = deleteUrl + '/' + id;
+                    }
+                });
+            });
+
+            var colorModal = $('#color-modal');
+            colorModal.find('.modal-btn-confirm').on('click', function () {
+                var selectedColor = colorModal.find('.color-item.active').attr("style").replace("background-color:", "").trim();
+                var row = $('#dropdown-' + colorModal.data('id').substr(0, 5)).closest('tr');
+
+                $.ajax({
+                    url: '@Url.Action("Color", "Order")',
+                    type: 'POST',
+                    data: { orderId: colorModal.data('id'), color: selectedColor },
+                    success: function (response) {
+                        if (response.success) {
+                            if (selectedColor) {
+                                $(row).css({ 'background-color': selectedColor, 'color': '#fff' });
+                            } else {
+                                $(row).css({ 'background-color': '', 'color': '' });
+                            }
+                        }
+                    }
+                });
+            });
+
+            table.on('click', '.actions .dropdown-content > li:first-child > a', function (e) {
+                e.preventDefault();
+
+                var id = $(this).closest('ul').data('id');
+
+                colorModal.data('id', id);
+                var modal = colorModal.modal();
+                modal.modal('open');
+            });
+
+            $('.color-item').click(function (e) {
+                $('.color-item').removeClass('active');
+                $(this).addClass('active');
+            });
+
+            var commentsModal = $('#comments-modal');
+            var comments = new Comments({
+                urls: {
+                    'list': '@Url.Action("Index", "Comment")',
+                    'create': '@Url.Action("Create", "Comment")',
+                    'update': '@Url.Action("Update", "Comment")',
+                    'delete': '@Url.Action("Delete", "Comment")'
+                }
+            });
+
+            table.on('click', '.actions .dropdown-content > li:last-child > a', function (e) {
+                e.preventDefault();
+
+                var id = $(this).closest('ul').data('id');
+
+                commentsModal.find('.comments-container').data('orderid', id);
+                commentsModal.find('h5').text($(this).closest('tr').find('td:eq(0)').text());
+                var modal = commentsModal.modal();
+                comments.loadList(function () { modal.modal('open'); });
+            });
+        });
+    </script>
+}

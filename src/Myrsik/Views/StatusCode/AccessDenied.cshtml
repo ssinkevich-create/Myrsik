@@ -1,0 +1,15 @@
+﻿@{
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+<div class="section">
+    <div class="section-maintenance" style="height: auto;">
+        <div id="maintenance" class="col s12 center-align white">
+            <h4 class="error-code">Доступ запрещен</h4>
+            <img src="~/images/maintenance.png" class="responsive-img maintenance-img" style="width: 35%;" alt="">
+            <h6 class="mb-2 mt-2">Администратор ограничил доступ для текущей страницы </h6>
+        </div>
+    </div>
+    <div class="section" style="text-align: center;">
+        <a href="@ViewData["ReturnUrl"]" class="btn waves-effect waves-light primary-color">Назад</a>
+    </div>
+</div>

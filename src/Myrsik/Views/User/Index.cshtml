@@ -1,0 +1,77 @@
+﻿@{
+    ViewBag.Title = "Пользователи";
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+
+}
+<div class="section">
+    <div class="row">
+        <div class="col s12">
+            <div class="section">
+                <a asp-action="Create" asp-controller="User" class="btn-floating waves-effect waves-circle waves-light btn-large teal lighten-1 pulse"><i class="material-icons">add</i></a>
+            </div>
+        </div>
+    </div>
+    <div class="col s12 card-panel light">
+        <div class="card-content">
+            <table id="data-table-simple" class="striped">
+                <thead>
+                    <tr class="teal-text text-lighten-1">
+                        <th>Логин</th>
+                        <th>Роль</th>
+                        <th>Активен</th>
+                        <th>Удален</th>
+                        <th class="actions">Действия</th>
+                    </tr>
+                </thead>
+                <tbody class="blue-grey-text text-darken-1"></tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script type="text/javascript">
+        $(function () {
+            var editUrl = '@Url.Action("Edit", "User")';
+            var deleteUrl = '@Url.Action("Delete", "User")';
+            var table = $('#data-table-simple');
+            table.DataTable({
+                stateSave: true,
+                stateDuration: 180,
+                ajax: {
+                    url: '@Url.Action("Index", "User")'
+                },
+                columns: [
+                    { data: 'login' },
+                    { data: 'roles' },
+                    { data: 'isActive' },
+                    { data: 'isDeleted' },
+                    {
+                        data: null,
+                        searchable: false,
+                        orderable: false,
+                        render: function (data) {
+                            if (data.isDeleted)
+                                return "";
+
+                            var html = '<div class="actions"> ';
+                            html += '<a class="btn-flat btn-floating waves-effect waves-light" href="' + editUrl + '/' + data.id + '"><i class="blue-grey-text material-icons">mode_edit</i></a> ';
+                            html += '<a class="btn-flat btn-floating waves-effect waves-light delete-btn" data-id=' + data.id + '><i class="materialize-red-text material-icons">delete</i></a>';
+                            html += '</div>';
+                            return html;
+                        }
+                    }
+                ]
+            });
+
+            table.on('click', '.delete-btn', function (e) {
+                 var id = $(this).data('id');
+                 $('#delete-modal').showConfirmation({
+                     okCallback: function () {
+                         window.location = deleteUrl + '/' + id;
+                  } });
+             });
+        });
+
+    </script>
+}

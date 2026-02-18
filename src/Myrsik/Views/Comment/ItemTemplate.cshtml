@@ -1,0 +1,13 @@
+﻿<script id="comment-item-template" type="text/x-jsrender">
+    <div class="comment-item" data-id="{{: id}}">
+        <img src="@Url.Content("~/images/avatar.png")"/>
+        <div class="comment-author">{{: author }}</div>
+        <div class="comment-date">{{: created}}</div>
+        <div class="comment-actions" style="display: none">
+            <button class="btn-flat btn-floating waves-effect waves-light edit-comment"><i class="material-icons green-text text-accent-5">edit</i></button>
+            <button class="btn-flat btn-floating waves-effect waves-light delete-comment"><i class="material-icons red-text text-accent-3">delete</i></button>
+            <button class="btn-flat btn-floating waves-effect waves-light save-comment" style="display:none;"><i class="material-icons blue-text text-accent-3">save</i></button>
+        </div>
+        <div class="comment-content">{{> comment}}</div>
+    </div>
+</script>

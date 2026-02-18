@@ -1,0 +1,299 @@
+﻿using System;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Infrastructure;
+using Microsoft.EntityFrameworkCore.Metadata;
+using Microsoft.EntityFrameworkCore.Migrations;
+using Myrsik.Data.Context;
+using Myrsik.Data.Models;
+
+namespace Myrsik.Data.Migrations
+{
+    [DbContext(typeof(DataContext))]
+    [Migration("20170530135909_update2")]
+    partial class update2
+    {
+        protected override void BuildTargetModel(ModelBuilder modelBuilder)
+        {
+            modelBuilder
+                .HasAnnotation("ProductVersion", "1.1.2")
+                .HasAnnotation("SqlServer:ValueGenerationStrategy", SqlServerValueGenerationStrategy.IdentityColumn);
+
+            modelBuilder.Entity("Myrsik.Data.Models.Category", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd();
+
+                    b.Property<bool>("IsDeleted");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(50);
+
+                    b.HasKey("Id");
+
+                    b.ToTable("Categories");
+                });
+
+            modelBuilder.Entity("Myrsik.Data.Models.Customer", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd();
+
+                    b.Property<string>("Address")
+                        .IsRequired()
+                        .HasMaxLength(256);
+
+                    b.Property<string>("FirstName")
+                        .IsRequired()
+                        .HasMaxLength(50);
+
+                    b.Property<string>("LastName")
+                        .IsRequired()
+                        .HasMaxLength(50);
+
+                    b.Property<string>("MiddleName")
+                        .IsRequired()
+                        .HasMaxLength(50);
+
+                    b.Property<DateTime>("PassportIssueDate");
+
+                    b.Property<string>("PassportIssuedBy")
+                        .IsRequired()
+                        .HasMaxLength(256);
+
+                    b.Property<string>("PassportNo")
+                        .IsRequired()
+                        .HasMaxLength(10);
+
+                    b.Property<string>("Phone")
+                        .IsRequired()
+                        .HasMaxLength(12);
+
+                    b.Property<string>("SecondaryPhone")
+                        .IsRequired()
+                        .HasMaxLength(12);
+
+                    b.HasKey("Id");
+
+                    b.ToTable("Customers");
+                });
+
+            modelBuilder.Entity("Myrsik.Data.Models.File", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd();
+
+                    b.Property<string>("FileName")
+                        .IsRequired()
+                        .HasMaxLength(50);
+
+                    b.Property<int>("Order");
+
+                    b.Property<string>("Path")
+                        .IsRequired()
+                        .HasMaxLength(256);
+
+                    b.Property<string>("PreviewPath")
+                        .IsRequired()
+                        .HasMaxLength(256);
+
+                    b.Property<Guid?>("ProductId");
+
+                    b.Property<Guid?>("UploadedById");
+
+                    b.Property<DateTime>("UploadedDate")
+                        .ValueGeneratedOnAdd();
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ProductId");
+
+                    b.HasIndex("UploadedById");
+
+                    b.ToTable("File");
+                });
+
+            modelBuilder.Entity("Myrsik.Data.Models.PeriodPrice", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd();
+
+                    b.Property<int>("Period");
+
+                    b.Property<string>("PeriodType");
+
+                    b.Property<int>("Price");
+
+                    b.Property<Guid>("ProductId");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ProductId");
+
+                    b.ToTable("PeriodPrice");
+                });
+
+            modelBuilder.Entity("Myrsik.Data.Models.Product", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd();
+
+                    b.Property<Guid?>("CategoryId");
+
+                    b.Property<DateTime>("CreatedDate")
+                        .ValueGeneratedOnAdd();
+
+                    b.Property<string>("Description")
+                        .IsRequired();
+
+                    b.Property<double>("GuaranteePrice");
+
+                    b.Property<bool>("IsDeleted");
+
+                    b.Property<string>("Manufacturer")
+                        .IsRequired()
+                        .HasMaxLength(50);
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(50);
+
+                    b.Property<int>("Status");
+
+                    b.Property<DateTime>("UpdatedDate")
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasDefaultValueSql("getdate()");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CategoryId");
+
+                    b.ToTable("Products");
+                });
+
+            modelBuilder.Entity("Myrsik.Data.Models.ProductHistory", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd();
+
+                    b.Property<string>("Comment");
+
+                    b.Property<Guid?>("EditedById");
+
+                    b.Property<Guid?>("IssuedToId");
+
+                    b.Property<Guid>("ProductId");
+
+                    b.Property<int>("ProductStatus");
+
+                    b.Property<DateTime>("UpdateDate");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("EditedById");
+
+                    b.HasIndex("IssuedToId");
+
+                    b.HasIndex("ProductId");
+
+                    b.ToTable("ProductHistory");
+                });
+
+            modelBuilder.Entity("Myrsik.Data.Models.Role", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd();
+
+                    b.Property<string>("Name");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("Roles");
+                });
+
+            modelBuilder.Entity("Myrsik.Data.Models.User", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd();
+
+                    b.Property<bool>("IsDeleted");
+
+                    b.Property<string>("Login");
+
+                    b.Property<string>("Password");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("Users");
+                });
+
+            modelBuilder.Entity("Myrsik.Data.Models.UserRoles", b =>
+                {
+                    b.Property<Guid>("Id");
+
+                    b.Property<Guid>("UserId");
+
+                    b.HasKey("Id", "UserId");
+
+                    b.HasIndex("UserId");
+
+                    b.ToTable("UserRoles");
+                });
+
+            modelBuilder.Entity("Myrsik.Data.Models.File", b =>
+                {
+                    b.HasOne("Myrsik.Data.Models.Product")
+                        .WithMany("Files")
+                        .HasForeignKey("ProductId");
+
+                    b.HasOne("Myrsik.Data.Models.User", "UploadedBy")
+                        .WithMany()
+                        .HasForeignKey("UploadedById");
+                });
+
+            modelBuilder.Entity("Myrsik.Data.Models.PeriodPrice", b =>
+                {
+                    b.HasOne("Myrsik.Data.Models.Product")
+                        .WithMany("Prices")
+                        .HasForeignKey("ProductId")
+                        .OnDelete(DeleteBehavior.Cascade);
+                });
+
+            modelBuilder.Entity("Myrsik.Data.Models.Product", b =>
+                {
+                    b.HasOne("Myrsik.Data.Models.Category", "Category")
+                        .WithMany("Products")
+                        .HasForeignKey("CategoryId");
+                });
+
+            modelBuilder.Entity("Myrsik.Data.Models.ProductHistory", b =>
+                {
+                    b.HasOne("Myrsik.Data.Models.User", "EditedBy")
+                        .WithMany()
+                        .HasForeignKey("EditedById");
+
+                    b.HasOne("Myrsik.Data.Models.Customer", "IssuedTo")
+                        .WithMany("Products")
+                        .HasForeignKey("IssuedToId");
+
+                    b.HasOne("Myrsik.Data.Models.Product")
+                        .WithMany("History")
+                        .HasForeignKey("ProductId")
+                        .OnDelete(DeleteBehavior.Cascade);
+                });
+
+            modelBuilder.Entity("Myrsik.Data.Models.UserRoles", b =>
+                {
+                    b.HasOne("Myrsik.Data.Models.Role", "Role")
+                        .WithMany("UserRoles")
+                        .HasForeignKey("Id")
+                        .OnDelete(DeleteBehavior.Cascade);
+
+                    b.HasOne("Myrsik.Data.Models.User", "User")
+                        .WithMany("UserRoles")
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade);
+                });
+        }
+    }
+}

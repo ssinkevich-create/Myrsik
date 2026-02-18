@@ -1,0 +1,247 @@
+﻿@using Myrsik.Data.Models;
+@model OrderViewModel
+
+@{
+    ViewBag.Title = Model.IsNew ? "Добавить заказ" : "Редактировать заказ";
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+
+}
+
+<div class="section">
+    <div class="row">
+        <div class="col s12 m12 l9">
+            <div class="card create-card">
+                <div class="card-title">
+                    @ViewBag.Title
+                </div>
+                <form asp-controller="Order" asp-action="@(Model.IsNew ? "Create": "Edit")" method="post">
+                    <div class="card-content light">
+                       <div class="row">
+                            <div class="input-field col s12">
+                                <select class="browser-default" id="CustomerId" asp-for="CustomerId" asp-items="Model.SelectedCustomer"></select>
+                                <label asp-for="CustomerId">Клиент</label>
+                                <span class="validation-message" error-message-for="Customer"></span>
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="col s12 products-details-list" data-count="@Model.Items.Count">
+                                <h5> Товары <button style="margin-left: 20px;" class="btn-flat btn-floating waves-effect waves-light add-btn teal lighten-1"><i class="material-icons">add</i></button></h5>
+                                @for (var i = 0; i < Model.Items.Count; i++)
+                                {
+                                <div class="row product-row">
+                                    <div class="input-field col s7"><input type="hidden" name="Items.Index" value="@i" /><select asp-for="@Model.Items[i].ProductId" class="product-select browser-default"></select><label asp-for="@Model.Items[i].ProductId">Товар</label></div>
+                                    <div class="input-field col s2"><input asp-for="@Model.Items[i].StartDate" value="@Model.Items[i].StartDate.ToStringFormat()" class="datepicker" type="text" /><label class="active" asp-for="@Model.Items[i].StartDate">Дата Начала</label></div>
+                                    @*<div class="input-field col s2"><input asp-for="@Model.Items[i].EndTime" type="text" /><label asp-for="@Model.Items[i].EndTime">EndTime</label></div>*@
+                                    <div class="input-field col s2"><select asp-for="@Model.Items[i].Intervals[0].Id" class="product-prices-select"></select><label>Период</label></div>
+                                    <div class="input-field col s1"><button class="btn-flat btn-floating waves-effect waves-light delete-btn"><i class="material-icons red-text text-accent-3">delete</i></button></div>
+
+                                    @*<div class="input-field col s8"><input asp-for="@Model.Items[i].ProductId" type="text" /> <input type="hidden" asp-for="@Model.Prices[i].Id" /><input type="hidden" name="Prices.Index" value="@i.ToString()" /></div>
+                                    <div class="input-field col s2"><select asp-for="@Model.Items[i].PeriodType" asp-items="Html.GetEnumSelectList(typeof(Myrsik.Data.Models.PeriodType))"></select></div>
+                                    
+                                    <div class="col s1"><button class="btn-flat btn-floating waves-effect waves-light delete-btn"><i class="material-icons red-text text-accent-3">delete</i></button></div>*@
+                                </div>
+                                }
+                            </div>
+                        </div>
+                         @*<div class="row">
+                            <div class="input-field col s12">
+                                <input validation-class="invalid" validation-for="Phone" asp-for="Phone" type="text">
+                                <label asp-for="Phone">Phone</label>
+                                <span class="validation-message" error-message-for="Phone"></span>
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="input-field col s6">
+                                <a target="_blank" href="@Url.Action("Details", "Home", new { id = Model.ProductId })">@ViewBag.ProductName</a>
+                            </div>
+                            <div class="input-field col s6">
+                                Status: @ViewBag.ProductStatus
+                            </div>
+                        </div>*@
+                        @*<div class="row">
+                            <div class="input-field col s12">
+                                <select id="categories" asp-for="Status" asp-items="Html.GetEnumSelectList<OrderStatus>()"></select>
+                                <label asp-for="Status">Status</label>
+                                <span class="validation-message" error-message-for="Status"></span>
+                            </div>
+                        </div>*@
+                        <div class="row">
+                            <div class="input-field col s12">
+                                <textarea id="Comment" asp-for="Comment" class="materialize-textarea" maxlength="250"></textarea>
+                                <label for="Comment">Комментарии к заказу</label>
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="col s12 right-align">
+                                <a class="btn grey lighten-1 waves-effect waves-red" asp-action="Orders">
+                                    Отмена
+                                </a>
+                                <button class="btn teal lighten-1 waves-effect waves-light">
+                                    Сохранить<i class="mdi-content-send right"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+<div id="product-row-template" style="display: none">
+    <div class="row product-row">
+        <div class="input-field col s7"><input type="hidden" name="Items.Index" value="0" /><select asp-for="@Model.Items[0].ProductId" class="product-select browser-default"></select><label asp-for="@Model.Items[0].ProductId">Товар</label></div>
+        <div class="input-field col s2"><input asp-for="@Model.Items[0].StartDate"  value="@Model.Items[0].StartDate.ToStringFormat()" class="datepicker" type="text" /><label class="active" asp-for="@Model.Items[0].StartDate">Дата Начала</label></div>
+        <div class="input-field col s2"><select asp-for="@Model.Items[0].Intervals[0].Id" class="browser-default product-prices-select"></select><label>Период</label></div>
+        <div class="input-field col s1"><button class="btn-flat btn-floating waves-effect waves-light delete-btn"><i class="material-icons red-text text-accent-3">delete</i></button></div>
+    </div>
+</div>
+
+@section Scripts{
+    <script type="text/javascript" src="~/lib/select2/dist/js/i18n/ru.js"></script>
+    <script type="text/javascript">
+        $(function () {
+            $(".breadcrumbs-title").empty();
+
+            var templateRow = $('#product-row-template').html();
+
+            $('#CustomerId').select2({
+                language: "ru",
+                ajax: {
+                    url: '@Url.Action("Index", "Customer")',
+                    dataType: 'json',
+                    delay: 400,
+                    data: function (params) {
+                        var query = {
+                            search: params.term,
+                            page: 1,
+                            pageSize: 10,
+                            sortBy: 'lastName',
+                            sortDir: 'asc'
+                        }
+                        
+                        return query;
+                    },
+                    processResults: function (data) {
+                        return {
+                            results: data.rows
+                        };
+                    }
+                },
+                escapeMarkup: function (markup) { return markup; },
+                minimumInputLength: 2,
+                templateResult: function (data) {
+                    if (data.loading) {
+                        return data.text;
+                    }
+                    var output = '<div class="select2-results-item-container">';
+                    output += '<div class="select2-results-item-title">' + data.lastName + " " + data.firstName + " " + data.middleName + '</div>'
+                    output += '<div class="select2-results-item-text">' + data.phone + '</div>'
+                    output += '<div class="select2-results-item-text">' + data.secondaryPhone + '</div>'
+                    output += '</div>';
+                    return output;
+                },
+                templateSelection: function (data) {
+                    if (!data.lastName) return data.text;
+                    return data.lastName + " " + data.firstName + " " + data.middleName + "(" + data.phone + "; " + data.secondaryPhone + ")";
+                }
+            });
+
+            var productSelectOptions = {
+                language: "ru",
+                ajax: {
+                    url: '@Url.Action("ForOrder", "Product")',
+                    dataType: 'json',
+                    delay: 400,
+                    data: function (params) {
+                        var query = {
+                            search: params.term,
+                            page: 1,
+                            pageSize: 10,
+                            sortBy: 'name',
+                            sortDir: 'asc'
+                        }
+
+                        return query;
+                    },
+                    processResults: function (data) {
+                        var selectedRows = $('.product-select').not(this.$element[0]).map(function () {
+                            return $(this).val();
+                        }).get();
+
+                        return {
+                            results: data.rows.filter(function (value) {  return selectedRows.indexOf(value.id) === -1 })
+                        };
+                    }
+                },
+                escapeMarkup: function (markup) { return markup; },
+                minimumInputLength: 2,
+                templateResult: function (data) {
+                    if (data.loading) {
+                        return data.text;
+                    }
+                    var output = '<div class="select2-results-item-container">';
+                    output += '<div class="select2-results-item-image"><img src="' + data.previewPath + '"></div>';
+                    output += '<div class="select2-results-item-title"> Id: ' + data.id + '<br/>'  + data.category.name + ": " + data.name + '</div>';
+                    
+                    output += '</div>';
+                    return output;
+                },
+                templateSelection: function (data) { return data.name; }
+            };
+
+            var productOnSelect =  function (e) {
+                var data = e.params.data;
+                var items = data.intervals;
+
+                var list = $(this).closest('.row').find('select.product-prices-select');
+                list.empty();
+                $.each(items, function (index, item) {
+                    list.append(new Option(item.fullName, item.id));
+                });
+                list.material_select();
+            };
+
+            $('.product-select').select2(productSelectOptions);
+            $('.product-select').on('select2:select', productOnSelect);
+
+            $('.add-btn').click(function (e) {
+                e.preventDefault(); 
+
+                var parent = $(this).closest('.products-details-list');
+                var count = parent.data('count');
+
+                var row = templateRow.replace(/Items_0__/g, 'Items_' + count + '__');
+                row = row.replace(/Items\[0\]/g, 'Items[' + count + ']');
+                row = row.replace('name="Items.Index" value="0"', 'name="Items.Index" value="' + count + '"');
+
+                parent.append(row);
+                count++;
+                parent.data('count', count);
+                parent.children().last().find('.product-prices-select').removeClass('browser-default');
+                parent.children().last().find('.product-prices-select').material_select();
+                parent.children().last().find('.datepicker').pickadate(pickadate.DefaultSettings);
+
+                $.each($('.product-select'), function (index, element) {
+                    var el = $(element);
+                    if (!el.hasClass("select2-hidden-accessible")) {
+                        el.select2(productSelectOptions);
+                        el.on('select2:select', productOnSelect);
+                    }
+                });
+
+            });
+
+            $('.products-details-list').on('click', '.delete-btn', function (e) {
+                e.preventDefault();
+
+                var row = $(this).closest('.row');
+                if (row.closest('.products-details-list').find('.row').length > 1) {
+                    row.remove();
+                }
+            });
+
+        });
+</script>
+}

@@ -1,0 +1,270 @@
+﻿@model ProductViewModel
+@{
+    ViewBag.Title = Model.IsNew ? "Добавить товар" : String.Format("Редактировать товар (Id: {0})", Model.Id);
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+
+}
+
+<div class="section">
+    <form asp-controller="Product" asp-action="@(Model.IsNew ? "Create": "Edit" )" method="post">
+        <div class="card create-card">
+            <div class="card-title">
+                @ViewBag.Title
+                @if (!Model.IsNew)
+                {
+                    <a asp-action="Product" asp-controller="Order" asp-route-id="@Model.Id" class="btn-flat btn-floating waves-effect waves-light"><i class="material-icons white-text">assessment</i></a>
+                }
+            </div>
+
+            <div class="card-content light">
+                <div class="row">
+                    <div class="col s12 m12 l12 xl6">
+
+                        <div class="row">
+                            <div class="input-field col s12">
+                                <input validation-class="invalid" validation-for="Name" asp-for="Name" type="text" />
+                                <label asp-for="Name">Название</label>
+                                <span class="validation-message" error-message-for="Name"></span>
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="input-field col s12 ">
+                                <select id="categories" asp-for="CategoryId" asp-items="ViewBag.Categories"></select>
+                                <label asp-for="CategoryId">Категория</label>
+                                <span class="validation-message" error-message-for="CategoryId"></span>
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="input-field col s12 ">
+                                <textarea validation-class="invalid" validation-for="Description" asp-for="Description" class="materialize-textarea"></textarea>
+                                <label asp-for="Description">Описание</label>
+                                <span class="validation-message" error-message-for="Description"></span>
+
+                            </div>
+                        </div>
+                       
+                        <div class="row">
+                            <div class="input-field col s12">
+                                <textarea asp-for="Info" class="materialize-textarea"></textarea>
+                                <label asp-for="Info">Характеристики</label>
+                                <span class="validation-message" error-message-for="Info"></span>
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="input-field col s12">
+                                <textarea validation-class="invalid" validation-for="Bundle" asp-for="Bundle" class="materialize-textarea"></textarea>
+                                <label asp-for="Bundle">Комплектация товара</label>
+                                <span class="validation-message" error-message-for="Bundle"></span>
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="input-field col s12">
+                                <input validation-class="invalid" validation-for="VideoUri" asp-for="VideoUri" type="text" />
+                                <label asp-for="VideoUri">Ссылка на youtube</label>
+                                <span class="validation-message" error-message-for="VideoUri"></span>
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="input-field col s12">
+                                <button class="btn-flat btn-floating" id="btn-generate-url"><i class="material-icons light-green">autorenew</i></button>
+                                <textarea validation-class="invalid" validation-for="SeoUrl" asp-for="SeoUrl" class="materialize-textarea"></textarea>
+                                <label asp-for="SeoUrl">Уникальный урл товара</label>
+                                <span class="validation-message" error-message-for="SeoUrl"></span>
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="input-field col s12">
+                                <input validation-class="invalid" validation-for="SeoCanonicalUrl" asp-for="SeoCanonicalUrl" type="text" />
+                                <label asp-for="SeoCanonicalUrl">Seo Cannonical Url (used for identical products)</label>
+                                <span class="validation-message" error-message-for="SeoCanonicalUrl"></span>
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="input-field col s12">
+                                <input validation-class="invalid" validation-for="SeoCanonicalUrl" asp-for="ProductGroup" type="text" />
+                                <label asp-for="ProductGroup">Группировка товара (для одинаковых)</label>
+                                <span class="validation-message" error-message-for="ProductGroup"></span>
+                            </div>
+                        </div>
+                        
+                       
+                    </div>
+
+                    <div class="col s12 m12 l12 xl6">
+                        <div class="row">
+                            <div class="input-field col s12">
+                                <input validation-class="invalid" validation-for="Manufacturer" asp-for="Manufacturer" type="text" />
+                                <label asp-for="Manufacturer">Производитель</label>
+                                <span class="validation-message" error-message-for="Manufacturer"></span>
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="input-field col s6">
+                                <input validation-class="invalid" validation-for="GuaranteePrice" asp-for="GuaranteePrice" type="text" />
+                                <label asp-for="GuaranteePrice">Залоговая стоимость</label>
+                                <span class="validation-message" error-message-for="GuaranteePrice"></span>
+                            </div>
+                            <div class="input-field col s6">
+                                <select id="categories" asp-for="Status" asp-items="Html.GetEnumSelectList(typeof(Myrsik.Data.Models.ProductStatus))"></select>
+                                <label asp-for="Status">Статус</label>
+                                <span class="validation-message" error-message-for="Status"></span>
+                            </div>
+                        </div>
+                        <div class="row">
+                        @for (var i = 0; i < Model.Files.Take(3).Count(); i++)
+                        {
+                            <div class="col s4">
+                                <input type="hidden" asp-for="@Model.Files[i].Id"/>
+                                <input type="hidden" asp-for="@Model.Files[i].Order" />
+                                <input type="file" class="dropify" data-height="180" data-preview="@(!Model.Files[i].IsNew ? Model.Files[i].PreviewPath: "" )" />
+                            </div>
+                        }
+                        </div>
+                        <div class="row">
+                        @for (var i = 3; i < Model.Files.Count(); i++)
+                        {
+                            <div class="col s4">
+                                <input type="hidden" asp-for="@Model.Files[i].Id" />
+                                <input type="hidden" asp-for="@Model.Files[i].Order" />
+                                <input type="file" class="dropify" data-height="180" data-preview="@(!Model.Files[i].IsNew ? Model.Files[i].PreviewPath: "" )" />
+                            </div>
+                        }
+                        </div>
+                        <div class="row">
+                            <div class="prices-block col s12" data-count="@Model.Prices.Count">
+                                <h5> Цена проката <button class="btn-flat btn-floating waves-effect waves-light"><i class="material-icons cyan-text text-accent-3">add</i></button></h5>
+
+                                @for (var i = 0; i < Model.Prices.Count; i++)
+                                {
+                                    <div class="row">
+                                        <div class="input-field col s4"><input asp-for="@Model.Prices[i].Period" type="text" /> <input type="hidden" asp-for="@Model.Prices[i].Id"/><input type="hidden" name="Prices.Index" value="@i.ToString()" /></div>
+                                        <div class="input-field col s4"><select asp-for="@Model.Prices[i].PeriodType" asp-items="Html.GetEnumSelectList(typeof(Myrsik.Data.Models.PeriodType))"></select></div>
+                                        <div class="input-field col s3"><input asp-for="@Model.Prices[i].Price" type="text" /></div>
+                                        <div class="col s1"><button class="btn-flat btn-floating waves-effect waves-light delete-btn"><i class="material-icons red-text text-accent-3">delete</i></button></div>
+                                    </div>
+                                }
+                                
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+
+                <div class="row">
+                    <div class="col s12 right-align">
+                        <a class="btn grey lighten-1 waves-effect waves-red" asp-action="Index" name="action">
+                            Отмена
+                        </a>
+                        <button class="btn teal lighten-1 waves-effect waves-light" type="submit" name="action">
+                            Сохранить<i class="mdi-content-send right"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+            
+        </div>
+        
+    </form>
+</div>
+
+<div id="price-row-template" style="display: none">
+    <div class="row">
+        <div class="input-field col s4"><input asp-for="@Model.Prices[0].Period" type="text" /> <input type="hidden" asp-for="@Model.Prices[0].Id" /><input type="hidden" name="Prices.Index" value="" /></div>
+        <div class="input-field col s4"><select class="browser-default" asp-for="@Model.Prices[0].PeriodType" asp-items="Html.GetEnumSelectList(typeof(Myrsik.Data.Models.PeriodType))"></select></div>
+        <div class="input-field col s3"><input asp-for="@Model.Prices[0].Price" type="text" /></div>
+        <div class="col s1"><button class="btn-flat btn-floating waves-effect waves-light delete-btn"><i class="material-icons red-text text-accent-3">delete</i></button></div>
+    </div>
+</div>
+
+@section Scripts{
+<script type="text/javascript">
+    $(function () {
+        $(".breadcrumbs-title").empty();
+
+        $('#price-row-template').find('input[type="hidden"]').val("00000000-0000-0000-0000-000000000000");
+        var templateRow = $('#price-row-template').html();
+        $('#price-row-template').remove();
+
+        $('.prices-block h5 > button').click(function (e) {
+            e.preventDefault();
+
+            var parent = $(this).closest('.prices-block');
+            var count = parent.data('count');
+
+            var row = templateRow.replace(/_0__/g, '_' + count + '__');
+            row = row.replace(/\[0\]/g, '[' + count + ']');
+
+            parent.append(row);
+            parent.find('.row').last().find('input[name="Prices.Index"]').val(count);
+            var select = parent.find('.row').last().find('select');
+            select.removeClass('browser-default');
+            select.material_select();
+
+            count++;
+            parent.data('count', count);
+        });
+
+        $('.prices-block').on('click', '.delete-btn', function (e) {
+            e.preventDefault();
+
+            var row = $(this).closest('.row');
+            if (row.closest('.prices-block').find('.row').length > 1) {
+                row.remove();
+            }
+        });
+
+        $('.dropify').dropify().on('dropify.afterClear', function () {
+            $(this).closest('.col').find('input[type="hidden"]').first().val("00000000-0000-0000-0000-000000000000");
+         });
+
+        $('input[type="file"]').fileupload({
+            formData: function () {
+                return [
+                {
+                    name: 'order',
+                    value: $(this.fileInput).closest('.col').find('input[type="hidden"]').last().val()
+                }];
+            },
+            replaceFileInput: false,
+            paramName: 'file',
+            dataType: 'json',
+            type: 'POST',
+            url: "@Url.Action("Upload", "Product")",
+            autoUpload: true,
+            done: function (e, data) {
+                var dropify = $.data(this, 'dropify');
+
+                if (data.result.errorCode) {
+                    alert(data.result.message);
+                    dropify.hideLoader();
+                    return;
+                 }
+
+                 var file = data.result.data;
+                 dropify.setPreview(true, file.previewPath);
+                 $(this).closest('.col').find('input[type="hidden"]').first().val(file.id);
+            },
+            error: function (data) {
+                alert('Error');
+            }
+        });
+
+        function translit(str) {
+            str = str.trim().toLowerCase().replace(/<.+>/g, '-').replace(/[\(\)_]/g, '-').replace(/\s+/g, '-').replace(/-+/g, '-').replace(/-+$/g, '');
+            var c = {
+                'а': 'a', 'б': 'b', 'в': 'v', 'г': 'g', 'д': 'd', 'е': 'e', 'ё': 'jo', 'ж': 'zh', 'з': 'z', 'и': 'i', 'й': 'j', 'к': 'k', 'л': 'l', 'м': 'm', 'н': 'n', 'о': 'o', 'п': 'p', 'р': 'r', 'с': 's', 'т': 't', 'у': 'u', 'ф': 'f', 'х': 'h', 'ц': 'c', 'ч': 'ch', 'ш': 'sh', 'щ': 'shch', 'ъ': '', 'ы': 'y', 'ь': '', 'э': 'e', 'ю': 'ju', 'я': 'ja', ' ': '-', ';': '', ':': '', ',': '', '—': '-', '–': '-', '.': '', '«': '', '»': '', '"': '', "'": '', '@@': ''
+            };
+            var newStr = new String();
+            for (var i = 0; i < str.length; i++) {
+                ch = str.charAt(i);
+                newStr += ch in c ? c[ch] : ch;
+            }
+            return newStr;
+        }
+
+        $('#Name').blur(function () { var url = $('#SeoUrl'); if (!url.val()) { url.val(translit($(this).val())); } });
+        $('#btn-generate-url').click(function (e) { e.preventDefault(); var url = $('#SeoUrl'); url.val(translit($('#Name').val())); });
+
+    });
+</script>
+}

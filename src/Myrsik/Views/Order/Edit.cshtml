@@ -1,0 +1,300 @@
+﻿@using Myrsik.Data.Models;
+@model OrderViewModel
+
+@{
+    ViewBag.Title = Model.IsNew ? "Добавить заказ" : "Редактировать заказ: " + Model.ShortId;
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+
+    var isAdmin = User.IsInRole("Admin");
+}
+
+@{
+    SelectList GetProductPrices(OrderDetails details)
+    {
+        if (details.ProductPrices != null && details.ProductPrices.Count > 0)
+        {
+            return details.ProductPrices.OrderBy(p => p.PeriodType).ThenBy(p => p.Period).ToSelectList("Id", "FullName");
+        }
+
+        return details.Product.Prices.OrderBy(p => p.PeriodType).ThenBy(p => p.Period).ToSelectList("Id", "FullName");
+    }
+}
+
+<div class="section">
+    <div class="row">
+        <div class="col s12 m12 l9">
+            <div class="card create-card">
+                <div class="card-title">
+                    @ViewBag.Title <a class="printer" asp-action="GenerateDoc" asp-controller="Order" asp-route-id="@Model.Id"><i class="material-icons">description</i></a>
+                </div>
+                <form asp-controller="Order" asp-action="@(Model.IsNew ? "Create": "Edit")" method="post">
+                    <div class="card-content light">
+                        <div class="row">
+                            <div class="input-field col s12">
+                                <input id="CustomerName" name="CustomerName" readonly="readonly" value="@Model.CustomerName" style="width: calc(100% - 50px);margin-right: 5px;" />
+                                <label class="active" for="CustomerName">Клиент</label>
+                                <input type="hidden" asp-for="CustomerId" />
+                                <a asp-action="Edit" asp-controller="Customer" asp-route-id="@Model.CustomerId" class="btn-flat btn-floating waves-effect waves-light"><i class="material-icons blue-text text-accent-3">person</i></a>
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="col s12 products-details-list">
+                                @for (var i = 0; i < Model.Items.Count; i++)
+                                {
+                                    <input type="hidden" asp-for="@Model.Items[i].Id"/>
+                                    <input type="hidden" asp-for="@Model.Items[i].ProductId" />
+                                    <div class="product-details-item @(Model.Items[i].EndDate.HasValue ? "inactive": "")" data-id="@Model.Items[i].ProductId"  data-count="@Model.Items[i].Intervals.Count">
+                                        <div class="row">
+                                            <div class="col m6 s12">
+                                                <h5> @Model.Items[i].Product.Name @if(isAdmin && Model.Items.Count > 1) { <a href="@Url.Action("DeleteProduct", "Order", new { id = @Model.Items[i].Id})" class="btn-flat right btn-floating waves-effect waves-light delete-product-btn"><i class="material-icons red-text text-accent-3">remove_circle_outline</i></a>}</h5>
+                                                <div><a href="@Url.Action("Edit", "Product", new { Id = Model.Items[i].ProductId })"> (@Model.Items[i].ProductId)</a></div>
+                                            </div>
+                                            <div class="input-field col m3 s6"><input asp-for="@Model.Items[i].StartDate" type="text" readonly="" class="@(isAdmin ? "datepicker": "")" asp-format="{0:dd.MM.yyyy}" /><label class="" asp-for="@Model.Items[i].StartDate">Дата Начала</label><select asp-items="@GetProductPrices(Model.Items[i])" class="product-prices-select browser-default" style="display: none"></select></div>
+                                            <div class="input-field col m3 s6"><input asp-for="@Model.Items[i].EndDate" type="text" class="datepicker" asp-format="{0:dd.MM.yyyy}" /><label class="" asp-for="@Model.Items[i].EndDate">Дата Возврата</label></div>
+                                        </div>
+                                        <div class="row">
+                                            <div class="col s12" style="position: relative;">
+                                                @if (!Model.Items[i].EndDate.HasValue)
+                                                {
+                                                <button class="btn-flat btn-floating waves-effect waves-light add-btn"><i class="material-icons blue-text text-accent-3">add</i></button>
+                                                }
+                                                <table class="intervals-table bordered">
+                                                    <tbody>
+                                                        @{var startDate = Model.Items[i].StartDate;
+                                                            for (var j = 0; j < Model.Items[i].Intervals.Count; j++)
+                                                            {
+
+                                                            <tr>
+                                                                <td>@startDate.ToStringFormat()</td>
+                                                                <td>@startDate.AddInterval(Model.Items[i].Intervals[j]).ToStringFormat()</td>
+                                                                <td>@Model.Items[i].Intervals[j].FullName</td>
+                                                                <td style="width: 100px;">
+                                                                    <input type="hidden" asp-for="@Model.Items[i].Intervals[j].Id" />
+                                                                    <button style="@(!Model.Items[i].EndDate.HasValue ? "": "display: none;")" class="btn-flat btn-floating waves-effect waves-light edit-btn"><i class="material-icons green-text text-accent-5">edit</i></button>
+                                                                    <button style="@(isAdmin && !Model.Items[i].EndDate.HasValue ? "": "display: none;")" class="btn-flat btn-floating waves-effect waves-light delete-btn"><i class="material-icons red-text text-accent-3">delete</i></button>
+                                                                </td>
+                                                            </tr>
+                                                                startDate = startDate.AddInterval(Model.Items[i].Intervals[j]);
+                                                            }
+                                                            }
+                                                    </tbody>
+                                                    <tfoot>
+                                                        <tr>
+                                                            <td></td>
+                                                            <td>Итого:</td>
+                                                            <td>@Model.Items[i].Intervals.Sum(x => x.Price)</td>
+                                                            <td></td>
+                                                        </tr>
+                                                    </tfoot>
+                                                </table>
+                                            </div>
+                                        </div>
+                                    </div>
+                                }
+                            </div>
+                        </div>
+                        
+                        <div class="row">
+                            <div class="input-field col s12">
+                                <textarea id="Comment" class="materialize-textarea" maxlength="250"></textarea>
+                                <label class="active" for="Comment">Комментарии к заказу</label>
+                                <button class="btn-flat waves-effect waves-light send-comment"><i class="material-icons teal-text lighten-1">send</i></button>
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="col s12">
+                                <div class="comments-container" data-orderid="@Model.Id">
+                                    @foreach(var comment in Model.Comments)
+                                    { 
+                                    <div class="comment-item" data-id="@comment.Id">
+                                        <img src="~/images/avatar.png" />
+                                        <div class="comment-author">@comment.Author</div>
+                                        <div class="comment-date">@comment.Created</div>
+                                        <div class="comment-actions" style="display: none">
+                                            <button class="btn-flat btn-floating waves-effect waves-light edit-comment"><i class="material-icons green-text text-accent-5">edit</i></button>
+                                            <button class="btn-flat btn-floating waves-effect waves-light delete-comment"><i class="material-icons red-text text-accent-3">delete</i></button>
+                                            <button class="btn-flat btn-floating waves-effect waves-light save-comment" style="display:none;"><i class="material-icons blue-text text-accent-3">save</i></button>
+                                        </div>
+                                        <div class="comment-content">@comment.Comment</div>
+                                    </div>
+                                    }
+                                </div>
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="col s12 right-align">
+                                <a class="btn grey lighten-1 waves-effect waves-red" asp-action="Orders">
+                                    Отмена
+                                </a>
+                                <button class="btn btn-save teal lighten-1 waves-effect waves-light" style="display: none;">
+                                    Сохранить<i class="mdi-content-send right"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+<div id="product-row-template" style="display: none">
+    <div class="row product-row">
+        <div class="input-field col s7"><select asp-for="@Model.Items[0].ProductId" class="product-select browser-default"></select><label asp-for="@Model.Items[0].ProductId">Product</label></div>
+        <div class="input-field col s2"><input asp-for="@Model.Items[0].StartDate" type="text" /><label class="active" asp-for="@Model.Items[0].StartDate">StartDate</label></div>
+        <div class="input-field col s2"><select asp-for="@Model.Items[0].Intervals[0].Id" class="browser-default product-prices-select"></select><label>Interval</label></div>
+        <div class="input-field col s1"><button class="btn-flat btn-floating waves-effect waves-light delete-btn"><i class="material-icons red-text text-accent-3">delete</i></button></div>
+    </div>
+</div>
+
+@await Html.PartialAsync("~/Views/Comment/ItemTemplate.cshtml")
+
+@section Scripts{
+    <script type="text/javascript">
+        $(function () {
+            $(".breadcrumbs-title").empty();
+
+            var productSelectOptions = {
+                ajax: {
+                    url: '@Url.Action("Index", "Product")',
+                    dataType: 'json',
+                    delay: 400,
+                    data: function (params) {
+                        var query = {
+                            search: params.term,
+                            page: 1,
+                            pageSize: 10,
+                            sortBy: 'name',
+                            sortDir: 'asc'
+                        }
+
+                        return query;
+                    },
+                    processResults: function (data) {
+                        return {
+                            results: data.rows
+                        };
+                    }
+                },
+                escapeMarkup: function (markup) { return markup; },
+                minimumInputLength: 2,
+                templateResult: function (data) {
+                    if (data.loading) {
+                        return data.text;
+                    }
+                    var output = '<div class="select2-results-item-container">';
+                    output += '<div class="select2-results-item-title">' + data.category.name + ": " + data.name + '</div>'
+
+                    output += '</div>';
+                    return output;
+                },
+                templateSelection: function (data) { return data.name; }
+            };
+
+            var productOnSelect =  function (e) {
+                var data = e.params.data;
+                var items = data.intervals;
+
+                var list = $(this).closest('.row').find('select.product-prices-select');
+                list.empty();
+                $.each(items, function (index, item) {
+                    list.append(new Option(item.fullName, item.id));
+                });
+                list.material_select();
+            };
+
+            var showSavebtn = function () { $('.btn-save').show();};
+
+            $('.product-select').select2(productSelectOptions);
+            $('.product-select').on('select2:select', productOnSelect);
+
+            $('.add-btn').click(function (e) {
+                e.preventDefault();
+                showSavebtn();
+
+                var parent = $(this).closest('.product-details-item');
+                var count = parent.data('count');
+
+                var templateRow = '<tr>' + parent.find('table.intervals-table tr').first().html() + '</tr>';
+
+                var row = templateRow.replace(/Intervals_0__/g, 'Items_' + count + '__');
+                row = row.replace(/Intervals\[0\]/g, 'Intervals[' + count + ']');
+
+                parent.find('table.intervals-table tbody').append(row);
+                count++;
+                parent.data('count', count);
+
+                var select = parent.find('select.product-prices-select').first().clone().removeClass('browser-default');
+                parent.find('table.intervals-table tbody tr:last td:eq(2)').empty().append(select);
+                parent.find('table.intervals-table tbody tr:last input[type="hidden"]').val(select.val());
+                parent.find('table.intervals-table tbody tr:last .delete-btn').show();
+                select.material_select();
+                select.change(function (e) {
+                    $(this).closest('tr').find('input[type="hidden"]').val($(this).val());
+                });
+
+                //$.each($('.product-select'), function (index, element) {
+                //    var el = $(element);
+                //    if (!el.hasClass("select2-hidden-accessible")) {
+                //        el.select2(productSelectOptions);
+                //        el.on('select2:select', productOnSelect);
+                //    }
+                //});
+
+            });
+
+            $('.product-details-item').on('click', '.delete-btn', function (e) {
+                e.preventDefault();
+                showSavebtn();
+
+                var row = $(this).closest('tr');
+                if (row.closest('tbody').find('tr').length > 1) {
+                    row.remove();
+                }
+            });
+
+            $('.product-details-item').on('click', '.edit-btn', function (e) {
+                e.preventDefault();
+                showSavebtn();
+
+                var parent = $(this).closest('.product-details-item');
+                var row = $(this).closest('tr');
+
+                var select = parent.find('select.product-prices-select').first().clone().removeClass('browser-default');
+                var selectedText = row.find('td:eq(2)').text();
+                var selectedItem = select.find('option').filter(function () { return $(this).text() == selectedText; });
+                selectedItem.val(row.find('input[type="hidden"]').val());
+
+                row.find('td:eq(2)').empty().append(select);
+                row.find('select').val(row.find('input[type="hidden"]').val());
+
+                select.material_select();
+                select.change(function (e) {
+                    $(this).closest('tr').find('input[type="hidden"]').val($(this).val());
+                });
+            });
+
+            $('.datepicker').on('pickdate:change', function (e, data) { showSavebtn(); });
+
+            var comments = new Comments({
+                urls: {
+                    'create': '@Url.Action("Create", "Comment")',
+                    'update': '@Url.Action("Update", "Comment")',
+                    'delete': '@Url.Action("Delete", "Comment")'
+                }
+            });
+
+            $('.delete-product-btn').on('click', function (e) {
+                var url = $(this).attr('href');
+                e.preventDefault();
+                $('#delete-modal').showConfirmation({
+                    okCallback: function () {
+                        window.location = url;
+                    }
+                });
+            });
+
+        });
+    </script>
+}

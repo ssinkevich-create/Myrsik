@@ -1,0 +1,33 @@
+﻿@model ProductOverviewViewModel
+@{var product = Model; }
+
+<li class="col l3 m4 s12" data-id="@product.Id">
+    <div class="card">
+        <div class="card-content">
+            <div class="card-title">@product.Name</div>
+        </div>
+        <div class="card-image">
+            <img class="" src="@Url.Content(product.PreviewPath)" loading="lazy" alt="@product.Name" />
+            <div class="product-status @(product.Available ? "primary-color": "secondary-color")">@(product.Available ? "Свободно" : "Занято")</div>
+        </div>
+
+        <div class="card-action">
+            @*<div class="product-status @(product.Available ? "primary-color-font": "secondary-color-font")">@(product.Available ? "Свободно" : "Занято")</div>*@
+            @*<div class="product-price">от @product.MinPrice.AvPrice руб / @product.MinPrice.DefaultTitle</div>*@
+            <table class="product-small-prices">
+                <thead>
+                    <tr><th>Период проката</th><th>Тариф</th><th class="center-align">Цена руб</th></tr>
+                </thead>
+                <tbody>
+                    @foreach (var price in Model.Prices)
+                    {
+                        <tr><td>@price.Period @price.NormalizedTitle</td><td>@price.AvPrice руб</td> <td class="center-align">@price.Price</td></tr>
+                    }
+                </tbody>
+            </table>
+
+            <button class="waves-effect waves-light btn btn-view @(product.Available ? "primary-color": "secondary-color")">@(product.Available ? "Заказать" : "Оставить заявку")</button>
+        </div>
+    </div>
+    <a class="card-link" href="@Url.RouteUrl("product",  new { categoryName = product.CategoryUrl, productName = product.SeoUrl })" title="@product.Name"></a>
+</li>

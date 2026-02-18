@@ -1,0 +1,135 @@
+﻿@model ProductDetailsViewModel
+@{
+    var selectedCategory = Model.Categories.Where(x => x.Id == Model.SelectedCategory).First();
+
+    ViewData["Title"] = Model.Product.Name + " - Прокат детских товаров в Минске. Вещи для детей напрокат | Myrzik.by";
+    ViewData["Keywords"] = "прокат " + Model.Product.Name + " в Минскке, напрокат для детей " + selectedCategory.Name;
+    ViewData["Description"] = Model.Product.Name + " взять напрокат в Минске";
+
+    if (!String.IsNullOrEmpty(Model.Product.SeoCanonicalUrl))
+    {
+        ViewData["SeoCanonicalUrl"] = Url.RouteUrl("product", new { categoryName = selectedCategory.SeoUrl, productName = Model.Product.SeoCanonicalUrl });
+    }
+
+    ViewData["og:url"] = Url.RouteUrl("product", new { categoryName = selectedCategory.SeoUrl, productName = Model.Product.SeoUrl });
+    ViewData["og:image"] = Model.Product.Files.FirstOrDefault()?.SharePath;
+    ViewData["og:image:alt"] = Model.Product.Name;
+    ViewData["og:image:width"] = 600;
+    ViewData["og:image:height"] = 315;
+
+}
+
+<div class="breadcrumb-wrapper" itemscope itemtype="http://schema.org/BreadcrumbList">
+    <div class="col s12">
+        <a href="@Url.Action("Index", "Home")" class="breadcrumb" itemprop="item">Главная</a>
+        <a href="@Url.RouteUrl("category", new { categoryName = selectedCategory.SeoUrl })" class="breadcrumb" itemprop="item">@selectedCategory.Name</a>
+        <span class="breadcrumb">@Model.Product.Name</span>
+    </div>
+</div>
+
+<ul class="fly-nav card hide-on-med-and-down">
+    @foreach (var category in Model.Categories)
+            {
+        <li class="@(category.Id == Model.SelectedCategory ? "selected": "")">
+            <a href="@Url.RouteUrl("category",  new { categoryName = category.SeoUrl })"><svg class="section-menu_item-icon"><use xlink:href="#@category.Icon"></use></svg><span>@category.Name</span></a>
+        </li>
+    }
+</ul>
+
+<section class="product-details" data-id="@Model.Product.Id" data-status="@Model.Product.Available.ToString().ToLower()" itemscope itemtype="http://schema.org/Product">
+    
+    <div class="row">
+        <div class="col m12 s12">
+            <h1 class="main-title" itemprop="name">@Model.Product.Name</h1>
+            <div class="row">
+                <div class="col m6 s12">
+                    <div class="product-image">
+                        <img class="" src="@Model.Product.Files.FirstOrDefault()?.Path" alt="@Model.Product.Name" itemprop="image" />
+                    </div>
+                </div>
+                <div class="col m6 s12">
+                    <div class="product-overview">
+                        <p class="">
+                            <label>Производитель:</label> @Model.Product.Manufacturer
+                        </p>
+                        <p class="">
+                            <label>Модель:</label> @Model.Product.Name
+                        </p>
+                        @Html.Raw(Model.Product.Info)
+                    </div>
+                    <table class="product-prices">
+                        <thead>
+                            <tr><th>Период проката</th><th>Тариф</th><th class="center-align">Цена руб</th></tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var price in Model.Product.Prices)
+                            {
+                                
+                                @*@if (Model.Product.SeoCanonicalUrl == "detskaya-krovatka-lyulka-chicco-next-to-me" && Model.Product.Prices.Last() == price)
+                                {
+                                    <tr><td style="background-image: url('@Url.Content("/images/discount.png")'); background-repeat: no-repeat; background-size: 23%; background-position: center right;">@price.Period @price.NormalizedTitle</td><td><span style="text-decoration:line-through; color: #cecece">@price.AvPrice</span> <span style="color: #ef2000">33.00 руб/@price.DefaultTitle</span></td> <td class="center-align"><span style="text-decoration:line-through; color: #cecece">@price.Price</span> <span style="color: #ef2000">99</span></td></tr>
+                                }
+                                else
+                                {*@
+                                <tr><td>@price.Period @price.NormalizedTitle</td><td>@price.AvPrice руб/@price.DefaultTitle</td> <td class="center-align">@price.Price</td></tr>
+                            }
+                        </tbody>
+                    </table>
+                    <div class="product-subprice grey-text text-lighten-1">
+                        Оценочная стоимость: @Model.Product.GuaranteePrice у.е.
+                    </div>
+                    @if (Model.Product.Available)
+                    {
+                        <button class="btn-large waves-effect waves-light btn-order primary-color">Заказать</button>
+                    }
+                    else
+                    {
+                        <button class="btn-large waves-effect waves-light btn-order secondary-color">Оставить заявку</button>
+                    }
+                </div>
+            </div>
+        </div>
+        
+    </div>
+    <div class="row">
+        <div class="col s12">
+            <div class="divider"></div>
+            <div class="product-gallery">
+                @foreach (var file in Model.Product.Files)
+                {
+                    <a class="square" href="@file.Path" data-gallery><img src="@file.PreviewPath" alt="@Model.Product.Name" /></a>
+                }
+            </div>
+            <div class="divider"></div>
+            <div class="sub-title">Описание</div>
+            <div itemprop="description">@Html.Raw(Model.Product.Description.Replace("\r\n", "<br>"))</div>
+
+            @if (!String.IsNullOrEmpty(Model.Product.VideoUri))
+            {
+            <div class="video-container">
+                <iframe width="853" height="480" src="@Model.Product.VideoUri" style="border: none" allowfullscreen></iframe>
+            </div>
+            }
+
+        </div>
+    </div>
+
+    <div id="blueimp-gallery" class="blueimp-gallery blueimp-gallery-controls">
+        <div class="slides"></div>
+        <a class="prev">‹</a>
+        <a class="next">›</a>
+        <a class="close">×</a>
+    </div>
+</section>
+
+@await Html.PartialAsync("_OrderPopup")
+
+@section Scripts {
+    <script src="https://www.google.com/recaptcha/api.js"></script>
+    <script type="text/javascript">
+        $(function () {
+            //$('.materialboxed').materialbox();
+            $('.product-image').click(function () { $('.product-gallery').find('.square').first().click(); });
+        });
+    </script>
+}

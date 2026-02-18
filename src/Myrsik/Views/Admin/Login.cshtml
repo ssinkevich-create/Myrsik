@@ -1,0 +1,47 @@
+﻿@model LoginViewModel
+@{
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+}
+
+<div id="login-page">
+    <div class="z-depth-4 card-panel">
+        <form class="login-form" asp-controller="Admin" asp-action="Login" asp-route-returnurl="@ViewData["ReturnUrl"]" method="post">
+            <div class="row">
+                <div class="input-field col s12 center">
+                    <img src="~/images/myrzik-small.png" alt="Myrzik.by" class="responsive-img valign profile-image-login" style="height:250px">
+                </div>
+            </div>
+            <div class="row margin">
+                <div class="input-field col s12">
+                    <i class="material-icons prefix">person</i>
+                    <input asp-for="Login" type="text" />
+                    <label asp-for="Login" class="center-align">Login</label>
+                </div>
+            </div>
+            <div class="row margin">
+                <div class="input-field col s12">
+                    <i class="material-icons prefix">lock</i>
+                    <input asp-for="Password" type="password" />
+                    <label asp-for="Password">Password</label>
+                </div>
+            </div>
+            <div class="row">
+                <div class="input-field col s12 m12 l12  login-text">
+                    <input asp-for="RememberMe" type="checkbox" />
+                    <label asp-for="RememberMe">Remember me</label>
+                </div>
+            </div>
+            <div class="row">
+                <div class="input-field col s12">
+                    <button type="submit" class="btn waves-effect waves-light col s12">Login</button>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts{
+    <style>
+        body > nav, footer { display: none;}
+    </style>
+}

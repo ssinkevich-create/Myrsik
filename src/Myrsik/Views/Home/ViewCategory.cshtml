@@ -1,0 +1,73 @@
+﻿@{
+    var selectedCategory = Model.Categories.Where(x => x.Id == Model.SelectedCategory).First();
+
+    ViewData["Title"] = !String.IsNullOrEmpty(selectedCategory.SeoTitle) ? selectedCategory.SeoTitle : selectedCategory.Name + " - Прокат детских товаров в Минске, Детские товары напрокат";
+    ViewData["Keywords"] = !String.IsNullOrEmpty(selectedCategory.SeoKeywords) ? selectedCategory.SeoKeywords: "прокат " + selectedCategory.Name + " в Минскке, напрокат для детей " + selectedCategory.Name;
+    ViewData["Description"] = !String.IsNullOrEmpty(selectedCategory.SeoDescription) ? selectedCategory.SeoDescription : selectedCategory.Name + " взять напрокат в Минске";
+
+    ViewData["og:url"] = Url.RouteUrl("category", new { categoryName = selectedCategory.SeoUrl });
+}
+
+@model CatalogViewModel
+<div class="breadcrumb-wrapper" itemscope itemtype="http://schema.org/BreadcrumbList">
+    <div class="col s12">
+        <a href="@Url.Action("Index", "Home")" class="breadcrumb" itemprop="item">Главная</a>
+        <span class="breadcrumb">@selectedCategory.Name</span>
+    </div>
+</div>
+
+<ul class="fly-nav card hide-on-med-and-down">
+    @foreach (var category in Model.Categories)
+            {
+        <li class="@(category.Id == Model.SelectedCategory ? "selected": "")">
+            <a href="@Url.RouteUrl("category",  new { categoryName = category.SeoUrl })"><svg class="section-menu_item-icon"><use xlink:href="#@category.Icon"></use></svg><span>@category.Name</span></a>
+        </li>
+    }
+</ul>
+
+<div class="row">
+    <div class="col m12">
+        <h1 class="section-title">@(Model.CategoryName)</h1>
+        <div class="category-description">
+            @Html.Raw(Model.CategoryDescription.Replace("\r\n", "<br>"))
+        </div>
+    </div>
+</div>
+<section>
+    <ul class="row products-list">
+        @foreach (var product in Model.Products)
+        {
+            Html.RenderPartial("_ProductTemplate", product);
+        }
+    </ul>
+</section>
+@if (Model.RecomendedProducts.Count > 0)
+{
+<div class="row">
+    <div class="col m12">
+        <div class="section-title">Возможно вас заинтересуют следующие товары</div>
+    </div>
+</div>
+<section>
+    <ul class="row products-list">
+        @foreach (var product in Model.RecomendedProducts)
+        {
+            Html.RenderPartial("_ProductTemplate", product);
+        }
+    </ul>
+</section>
+}
+
+
+@section scripts{
+    <script type="text/javascript">
+        $(function () {
+            $('.btn-view').click(function () { var el = $(this); el.closest('li').find('a').get(0).click(); });
+
+            $('.category-description').shorten({
+                "moreText": "Читать далее",
+                "lessText": "Свернуть",
+            });
+        });
+    </script>
+}

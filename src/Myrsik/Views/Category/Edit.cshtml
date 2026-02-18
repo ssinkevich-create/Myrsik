@@ -1,0 +1,110 @@
+﻿@model CategoryViewModel
+@{
+    ViewBag.Title = Model.IsNew ? "Добавить категорию" : String.Format("Редактировать категорию (Id: {0})", Model.Id); ;
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+
+}
+
+<div class="section">
+
+            <div class="card create-card">
+                <div class="card-title">
+                    @ViewBag.Title
+                </div>
+                <form asp-controller="Category" asp-action="@(Model.IsNew ? "Create": "Edit" )" method="post">
+                    <div class="card-content light">
+                        <div class="row">
+                            <div class="col s12 m12 l11 xl6">
+                                <div class="row">
+                                    <div class="input-field col s12">
+                                        <input validation-class="invalid" validation-for="Name" asp-for="Name" type="text">
+                                        <label asp-for="Name">Название</label>
+                                        <span class="validation-message" error-message-for="Name"></span>
+                                    </div>
+                                </div>
+                                <div class="row">
+                                    <div class="input-field col s12 ">
+                                        <select id="icons" asp-for="Icon" asp-items="ViewBag.Icons"></select>
+                                        <label asp-for="Icon">Иконка</label>
+                                        <span class="validation-message" error-message-for="Icon"></span>
+                                    </div>
+                                </div>
+                                <div class="row">
+                                    <div class="input-field col s12 ">
+                                        <textarea asp-for="Description" class="materialize-textarea"></textarea>
+                                        <label asp-for="Description">Описание</label>
+                                        <span class="validation-message" error-message-for="Description"></span>
+
+                                    </div>
+                                </div>
+                                <div class="row">
+                                    <div class="input-field col s12 ">
+                                        <select id="icons" asp-for="RecomendedCategoryId" asp-items="ViewBag.Categories"></select>
+                                        <label asp-for="RecomendedCategoryId">Рекомендации (Категория)</label>
+                                        <span class="validation-message" error-message-for="RecomendedCategoryId"></span>
+                                    </div>
+                                </div>
+                                <div class="row">
+                                    <div class="input-field col s12">
+                                        <input validation-class="invalid" validation-for="SeoUrl" asp-for="SeoUrl" type="text">
+                                        <label asp-for="SeoUrl">SEO Url</label>
+                                        <span class="validation-message" error-message-for="SeoUrl"></span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col s12 m12 l11 xl6">
+                                <div class="row">
+                                    <div class="input-field col s12">
+                                        <input validation-class="invalid" validation-for="SeoHeader" asp-for="SeoHeader" type="text">
+                                        <label asp-for="SeoHeader">SEO Header</label>
+                                        <span class="validation-message" error-message-for="SeoHeader"></span>
+                                    </div>
+                                </div>
+                                <div class="row">
+                                    <div class="input-field col s12">
+                                        <input validation-class="invalid" validation-for="SeoTitle" asp-for="SeoTitle" type="text">
+                                        <label asp-for="SeoTitle">SEO Title</label>
+                                        <span class="validation-message" error-message-for="SeoTitle"></span>
+                                    </div>
+                                </div>
+                                <div class="row">
+                                    <div class="input-field col s12">
+                                        <input validation-class="invalid" validation-for="SeoKeywords" asp-for="SeoKeywords" type="text">
+                                        <label asp-for="SeoKeywords">SEO Keywords</label>
+                                        <span class="validation-message" error-message-for="SeoKeywords"></span>
+                                    </div>
+                                </div>
+                                <div class="row">
+                                    <div class="input-field col s12 ">
+                                        <textarea asp-for="SeoDescription" class="materialize-textarea"></textarea>
+                                        <label asp-for="SeoDescription">SEO Description</label>
+                                        <span class="validation-message" error-message-for="Description"></span>
+
+                                    </div>
+                                </div>
+
+                                <div class="row">
+                                    <div class="col s12 right-align">
+                                        <a class="btn grey lighten-1 waves-effect waves-red" asp-action="Index" name="action">
+                                            Отмена
+                                        </a>
+                                        <button class="btn teal lighten-1 waves-effect waves-light" type="submit" name="action">
+                                            Сохранить<i class="mdi-content-send right"></i>
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </form>
+           
+    </div>
+</div>
+
+@section Scripts{
+    <script type="text/javascript">
+        $(function () {
+            $(".breadcrumbs-title").empty();
+        })
+</script>
+}

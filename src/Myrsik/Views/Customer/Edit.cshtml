@@ -1,0 +1,107 @@
+﻿@model CustomerViewModel
+@{
+    ViewBag.Title = Model.IsNew ? "Добавить клиента" : "Редактировать клиента";
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+
+}
+
+<div class="section">
+    <div class="row">
+        <div class="col s12 m12 l12">
+            <div class="card create-card">
+                <div class="card-title">
+                    @ViewBag.Title
+                    @if (!Model.IsNew)
+                    { 
+                        <a asp-action="Customer" asp-controller="Order" asp-route-id="@Model.Id" class="btn-flat btn-floating waves-effect waves-light"><i class="material-icons white-text">assessment</i></a> 
+                    }
+                </div>
+                <form asp-controller="Customer" asp-action="@(Model.IsNew ? "Create": "Edit" )" method="post">
+                    <div class="card-content light">
+                        <div class="row">
+                            <div class="input-field col m4 s12">
+                                <input validation-for="LastName" asp-for="LastName" type="text">
+                                <label asp-for="LastName">Фамилия</label>
+                                <span class="validation-message" error-message-for="LastName"></span>
+                            </div>
+                            <div class="input-field col m4 s12">
+                                <input validation-for="FirstName" asp-for="FirstName" type="text">
+                                <label asp-for="FirstName">Имя</label>
+                                <span class="validation-message" error-message-for="FirstName"></span>
+                            </div>
+                            <div class="input-field col m4 s12">
+                                <input validation-for="MiddleName" asp-for="MiddleName" type="text">
+                                <label asp-for="MiddleName">Отчество</label>
+                                <span class="validation-message" error-message-for="MiddleName"></span>
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="input-field col m4 s12">
+                                <input validation-for="Phone" asp-for="Phone" type="text">
+                                <label asp-for="Phone">Телефон</label>
+                                <span class="validation-message" error-message-for="Phone"></span>
+                            </div>
+                            <div class="input-field col m4 s12">
+                                <input validation-for="SecondaryPhone" asp-for="SecondaryPhone" type="text">
+                                <label asp-for="SecondaryPhone">Телефон 2</label>
+                                <span class="validation-message" error-message-for="SecondaryPhone"></span>
+                            </div>
+                            <div class="input-field col m4 s12">
+                                <input validation-for="PersonalNumber" asp-for="PersonalNumber" type="text">
+                                <label asp-for="PersonalNumber">Личный номер</label>
+                                <span class="validation-message" error-message-for="PersonalNumber"></span>
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="input-field col m2 s12">
+                                <input validation-for="PassportNo" asp-for="PassportNo" type="text">
+                                <label asp-for="PassportNo">Серия и номер</label>
+                                <span class="validation-message" error-message-for="PassportNo"></span>
+                            </div>
+                            <div class="input-field col m2 s12">
+                                <input validation-for="PassportIssueDate" asp-for="PassportIssueDate" asp-format="{0:dd.MM.yyyy}" type="text">
+                                <label asp-for="PassportIssueDate">Выдан</label>
+                                <span class="validation-message" error-message-for="PassportIssueDate"></span>
+                            </div>
+                            <div class="input-field col m2 s12">
+                                <input validation-for="PassportIssueDate" asp-for="PassportExpireDate" asp-format="{0:dd.MM.yyyy}" type="text">
+                                <label asp-for="PassportExpireDate">Срок действия</label>
+                                <span class="validation-message" error-message-for="PassportExpireDate"></span>
+                            </div>
+                            <div class="input-field col m6 s12">
+                                <input validation-for="PassportIssuedBy" asp-for="PassportIssuedBy" type="text">
+                                <label asp-for="PassportIssuedBy">Орган, выдавший паспорт</label>
+                                <span class="validation-message" error-message-for="PassportIssuedBy"></span>
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="input-field col m12 s12">
+                                <textarea asp-for="Address" class="materialize-textarea" validation-for="Address"></textarea>
+                                <label asp-for="Address">Адрес</label>
+                                <span class="validation-message" error-message-for="Address"></span>
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="col s12 right-align">
+                                <a class="btn grey lighten-1 waves-effect waves-red" asp-action="Index" name="action">
+                                    Отмена
+                                </a>
+                                <button class="btn teal lighten-1 waves-effect waves-light" type="submit" name="action">
+                                    Сохранить<i class="mdi-content-send right"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts{
+    <script type="text/javascript">
+        $(function () {
+            $(".breadcrumbs-title").empty();
+        })
+</script>
+}

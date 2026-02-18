@@ -1,0 +1,48 @@
+﻿@inject Microsoft.Extensions.Configuration.IConfiguration configuration
+
+<div id="order-modal" class="modal" data-url="@Url.Action("CreateRequest", "Order" )">
+    <div class="modal-content">
+        <div class="modal-subheader">
+            <div class="sub-title">Забронировать</div>
+            <p>Наш менеджер свяжется с Вами для подтверждения заказа</p>
+        </div>
+        <div class="modal-subheader">
+            <div class="sub-title">Оформить заявку</div>
+            <p>В настоящий момент данного товара нет в наличии. Однако, Вы можете оставить заявку. Как только товар освободится наш менеджер свяжется с Вами. </p>
+        </div>
+        <form>
+            <div class="row">
+                <div class="input-field col s12">
+                    <input name="Name" id="Name" type="text" placeholder="Ваше имя" autocomplete="off" maxlength="50" />
+                    <label for="Name">Ваше Имя</label>
+                    <span class="validation-message" style="display: none">Введите ваше имя</span>
+                </div>
+            </div>
+            <div class="row">
+                <div class="input-field col s12">
+                    <input name="Phone" id="Phone" type="text" placeholder="+375 XX XXX XX XX" maxlength="50" />
+                    <label for="Phone">Контактный телефон</label>
+                    <span class="validation-message" style="display: none">Введите контактный номер телефона</span>
+                </div>
+            </div>
+            <div class="row">
+                <div class="input-field col s12">
+                    <textarea name="Comment" id="Comment" class="materialize-textarea" maxlength="250"></textarea>
+                    <label for="Comment">Комментарии к заказу</label>
+                </div>
+            </div>
+            <div class="row">
+                <div class="input-field col s12">
+                    <div id="recaptcha" class="g-recaptcha" data-sitekey="@(configuration["ReCaptcha:Key"])"></div>
+                    <span class="validation-message" style="display: none; bottom: -18px;">Подтвердите, что вы не робот</span>
+                </div>
+            </div>
+            <input type="hidden" name="ProductId" />
+        </form>
+    </div>
+
+    <div class="modal-footer">
+        <button class="modal-action modal-btn-confirm waves-effect waves-green btn-flat">Оформить заявку</button>
+        <button class="modal-action modal-close waves-effect waves-green btn-flat">Отмена</button>
+    </div>
+</div>
